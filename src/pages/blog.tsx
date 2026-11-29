@@ -7,12 +7,12 @@ import { PageHero, editorialStyles as styles } from "@/components/Site/Editorial
 import { GetStaticProps } from "next";
 import { loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import { DefaultPageProps } from "./_app";
-import { BlogInterface, BlogMiniInterface } from "@/interfaces/blog";
+import { BlogMiniInterface } from "@/interfaces/blog";
 import blogWallpaper from "@/assets/images/datacenter.jpg";
 import { openGraphImage } from "@/util/openGraph";
 
 interface BlogPageProps extends DefaultPageProps {
-  blogs: BlogInterface[];
+  blogs: BlogMiniInterface[];
   blogsMiniInformation: BlogMiniInterface[];
 }
 
@@ -87,14 +87,19 @@ const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
 export const getStaticProps: GetStaticProps<BlogPageProps> = async () => {
   const blogDetail = loadBlogMarkdownFiles();
 
-  const miniBlogInformation = blogDetail.map((blog) => ({
-    ...blog,
-    content: "",
-    excerpt: blog.frontmatter.description || blog.excerpt || "",
+  const miniBlogInformation = blogDetail.map(({ frontmatter, slug, excerpt }) => ({
+    frontmatter,
+    slug,
+    excerpt: frontmatter.description || excerpt || "",
+  }));
+  const blogs = blogDetail.slice(0, 1).map(({ frontmatter, slug, excerpt }) => ({
+    frontmatter,
+    slug,
+    excerpt,
   }));
   return {
     props: {
-      blogs: blogDetail,
+      blogs,
       blogsMiniInformation: miniBlogInformation,
       pageMetadata: {
         enableWrap: true,
