@@ -13,7 +13,7 @@ function matchesSearch(project: ProjectListEntry, query: string) {
   if (query === '') return true;
   const { title, tags, summary } = project.frontmatter;
   const searchable = `${title} ${tags?.join(' ')} ${summary || ''} ${project.excerpt || ''} ${project.contentHtml}`;
-  return searchable.toLowerCase().includes(query.toLowerCase());
+  return searchable.toLowerCase().includes(query);
 }
 
 function filterProjects(projects: ProjectListEntry[], browsingAll: boolean, area: string, technology: string, query: string) {
@@ -46,10 +46,11 @@ export function useProjectFilters(projects: ProjectListEntry[]) {
   const prepareListMotion = useProjectListMotion(listRef);
   useSearchClear(searchQuery, 'projects');
   const filtersSelected = filter !== allTechnologies || category !== allAreas;
-  const hasFilters = Boolean(searchQuery) || filtersSelected;
-  const browsingAll = showArchive || Boolean(searchQuery.trim()) || filtersSelected;
-  const filteredProjects = useMemo(() => filterProjects(projects, browsingAll, category, filter, searchQuery),
-    [projects, browsingAll, category, filter, searchQuery]);
+  const query = searchQuery.trim().toLowerCase();
+  const hasFilters = Boolean(query) || filtersSelected;
+  const browsingAll = showArchive || hasFilters;
+  const filteredProjects = useMemo(() => filterProjects(projects, browsingAll, category, filter, query),
+    [projects, browsingAll, category, filter, query]);
   useReportProjectSearch(searchQuery, filteredProjects, filter);
 
   const resetFilters = useCallback(() => {

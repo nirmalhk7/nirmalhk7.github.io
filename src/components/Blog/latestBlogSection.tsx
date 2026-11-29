@@ -8,7 +8,7 @@ import { PageSection, editorialStyles as styles } from "@/components/Site/Editor
 const LatestBlogSection = ({ frontmatter, excerpt, slug }: BlogMiniInterface) => (
     <PageSection id="blog-first" tone="ink">
       <div className={styles.featured}>
-        <Link data-analytics-exposure={slug} data-analytics-skip-global="true"
+        {frontmatter?.img && <Link data-analytics-exposure={slug} data-analytics-skip-global="true"
           href={`/blog/${slug}`}
           prefetch={false}
           className={styles.featuredImage}
@@ -17,8 +17,8 @@ const LatestBlogSection = ({ frontmatter, excerpt, slug }: BlogMiniInterface) =>
             trackSelectContent("blog_post", slug, { item_list_name: "latest_blog" });
           }}
         >
-          <Image src={frontmatter?.img || ""} alt={frontmatter?.title || "Article cover"} fill sizes="(max-width: 767px) 100vw, 48vw" />
-        </Link>
+          <Image src={frontmatter.img} alt={frontmatter?.title || "Article cover"} fill sizes="(max-width: 767px) 100vw, 48vw" />
+        </Link>}
         <div className={styles.featuredCopy}>
           <p className={styles.eyebrow}><time dateTime={frontmatter?.date}>{frontmatter?.date && new Date(frontmatter.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time></p>
           <h2>{frontmatter?.title}</h2>

@@ -3,7 +3,7 @@ import React from "react";
 import LatestBlogSection from "@/components/Blog/latestBlogSection";
 import BlogListSection from "@/components/Blog/blogListSection";
 import Link from "next/link";
-import { PageHero, editorialStyles as styles } from "@/components/Site/Editorial";
+import { PageHero, PageSection, editorialStyles as styles } from "@/components/Site/Editorial";
 import { GetStaticProps } from "next";
 import { loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import { DefaultPageProps } from "./_app";
@@ -17,6 +17,7 @@ interface BlogPageProps extends DefaultPageProps {
 }
 
 const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
+  const latestBlog = blogs[0];
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -72,14 +73,16 @@ const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
         image={blogWallpaper}
         imageAlt="Rows of servers in a data center"
       >
-        <Link href="#blog-first">Explore the writing <span aria-hidden="true">↓</span></Link>
+        {latestBlog && <Link href="#blog-first">Explore the writing <span aria-hidden="true">↓</span></Link>}
       </PageHero>
-      <LatestBlogSection
-        frontmatter={blogs[0].frontmatter}
-        excerpt={blogs[0].excerpt}
-        slug={blogs[0].slug}
-      />
-      <BlogListSection blogItems={blogsMiniInformation} />
+      {latestBlog ? (
+        <>
+          <LatestBlogSection {...latestBlog} />
+          <BlogListSection blogItems={blogsMiniInformation} />
+        </>
+      ) : (
+        <PageSection><p>No articles have been published yet.</p></PageSection>
+      )}
     </main>
   );
 };

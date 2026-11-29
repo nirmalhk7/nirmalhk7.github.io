@@ -1,7 +1,6 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import sortBy from "lodash/sortBy";
 import { BlogFrontmatterInterface } from "@/interfaces/blog";
 import { ProjectFrontmatterInterface } from "@/interfaces/projects";
 
@@ -88,16 +87,46 @@ export const loadMarkdownFiles = <T = Record<string, unknown>>(
   return files
     .filter((file) => file.endsWith(".md"))
     .map((fileName) => {
-      const slug = fileName.replace(".md", "");
+      const slug = fileName.slice(0, -3);
       return loadMarkdownFile<T>(`${path}/${fileName}`, slug, options);
     });
 };
 
-export const loadBlogMarkdownFiles = () =>
-  sortBy(
-    loadMarkdownFiles<BlogFrontmatterInterface>("content/blog"),
-    (post) => post.frontmatter.date
-  ).reverse();
+const BLOG_DIR = "content/blog";
+type RawBlogFrontmatter = Omit<BlogFrontmatterInterface, "date"> & { date?: string | Date };
+
+function normalizeBlogDate(post: MarkdownObject<RawBlogFrontmatter>): MarkdownObject<BlogFrontmatterInterface> {
+  const { date, ...frontmatter } = post.frontmatter;
+  const timestamp = date instanceof Date ? date.getTime() : typeof date === "string" ? Date.parse(date) : NaN;
+  return {
+    ...post,
+    frontmatter: Number.isFinite(timestamp)
+      ? { ...frontmatter, date: typeof date === "string" ? date : new Date(timestamp).toISOString() }
+      : frontmatter,
+  };
+}
+
+export const loadBlogMarkdownFile = (slug: string) => normalizeBlogDate(
+  loadMarkdownFile<RawBlogFrontmatter>(path.join(BLOG_DIR, slug + ".md"), slug, {
+    getContent: true,
+    getExcerpt: false,
+  })
+);
+
+export const loadBlogMarkdownFiles = (
+  options: LoadMarkdownOptions = { getContent: true, getExcerpt: true }
+) => loadMarkdownFiles<RawBlogFrontmatter>(BLOG_DIR, options)
+  .map(normalizeBlogDate)
+  .map(post => ({
+    post,
+    timestamp: post.frontmatter.date ? Date.parse(post.frontmatter.date) : -Infinity,
+  }))
+  .sort((left, right) => {
+    if (left.timestamp !== right.timestamp) return right.timestamp - left.timestamp;
+    if (left.post.slug === right.post.slug) return 0;
+    return left.post.slug < right.post.slug ? 1 : -1;
+  })
+  .map(({ post }) => post);
 
 export const loadProjectMarkdownFiles = (
   projectsDir: fs.PathLike,

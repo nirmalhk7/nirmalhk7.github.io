@@ -51,10 +51,11 @@ function buildSitemap({
     .map((file) => {
       const filePath = path.join(blogDir, file);
       const { data } = matter(fs.readFileSync(filePath, "utf8"));
+      const published = data.date ? new Date(data.date) : null;
       return {
         draft: data.draft === true,
         route: `/blog/${file.replace(/\.md$/, "")}`,
-        lastmod: toDate(data.date || statSync(filePath).mtime),
+        lastmod: toDate(published && Number.isFinite(published.getTime()) ? published : statSync(filePath).mtime),
       };
     })
     .filter((post) => !post.draft);
