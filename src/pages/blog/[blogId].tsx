@@ -2,11 +2,11 @@ import React from "react";
 import dynamic from "next/dynamic";
 import ReactMarkdown from "react-markdown";
 import atomDark from "react-syntax-highlighter/dist/cjs/styles/prism/atom-dark";
-import { BlogFrontmatterInterface, BlogInterface } from "@/interfaces/blog";
+import { BlogInterface } from "@/interfaces/blog";
 import { ArticleJsonLd } from "next-seo";
 import Link from "next/link";
 import { GetStaticPaths, GetStaticProps, InferGetStaticPropsType } from "next";
-import { loadMarkdownFile, loadMarkdownFiles } from "@/util/loadMarkdown";
+import { loadBlogMarkdownFile, loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import { DefaultPageProps } from "../_app";
 import { PageHero, PageSection, editorialStyles as styles } from "@/components/Site/Editorial";
 import Image from "next/image";
@@ -30,7 +30,7 @@ interface BlogTemplatePageProps extends DefaultPageProps {
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const blogs = loadMarkdownFiles("content/blog", {
+  const blogs = loadBlogMarkdownFiles({
     getContent: false,
     getExcerpt: false,
   });
@@ -53,11 +53,12 @@ export const getStaticProps: GetStaticProps<BlogTemplatePageProps> = async (
   context
 ) => {
   const blogId = context.params?.blogId as string;
-  const currentBlog = loadMarkdownFile<BlogFrontmatterInterface>(
-    "content/blog/" + blogId + ".md",
-    blogId,
-    { getContent: true, getExcerpt: false }
-  );
+  const currentBlog = loadBlogMarkdownFile(blogId);
+  if (currentBlog.frontmatter.draft === true) return { notFound: true };
+
+  const { date, tags, title } = currentBlog.frontmatter;
+  const description = currentBlog.frontmatter.description || "Notes from the work. The Blue Green Manual.";
+  const seoTitle = BLOG_SEO_TITLES[blogId] || title;
 
   return {
     props: {
@@ -65,18 +66,18 @@ export const getStaticProps: GetStaticProps<BlogTemplatePageProps> = async (
       pageMetadata: {
         enableWrap: true,
         seoMetadata: {
-          title: BLOG_SEO_TITLES[blogId] || currentBlog.frontmatter.title,
-          description: currentBlog.frontmatter.description,
+          title: seoTitle,
+          description,
           canonical: `https://nirmalhk7.com/blog/${blogId}`,
           openGraph: {
             type: "article",
             url: `https://nirmalhk7.com/blog/${blogId}`,
             article: {
-              publishedTime: currentBlog.frontmatter.date,
+              ...(date ? { publishedTime: date } : {}),
               authors: ["Nirmal Khedkar"],
-              tags: currentBlog.frontmatter.tags,
+              ...(tags ? { tags } : {}),
             },
-            images: [openGraphImage(BLOG_SEO_TITLES[blogId] || currentBlog.frontmatter.title, currentBlog.frontmatter.description || "Notes from the work. The Blue Green Manual.", "article")],
+            images: [openGraphImage(seoTitle, description, "article")],
           },
         },
       },
@@ -119,7 +120,7 @@ const BlogTemplate = ({
         useAppDir={false}
         url={`https://nirmalhk7.com/blog/${current.slug}`}
         title={current.frontmatter?.title || ""}
-        images={[`https://nirmalhk7.com${current.frontmatter?.img}`]}
+        images={current.frontmatter?.img ? [`https://nirmalhk7.com${current.frontmatter.img}`] : []}
         datePublished={current.frontmatter?.date || ""}
         authorName="Nirmal Khedkar"
         description={current.frontmatter?.description || ""}

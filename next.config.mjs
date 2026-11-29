@@ -1,6 +1,6 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import { execSync } from "node:child_process";
-import fs from "node:fs";
+import { readPublishedBlogFiles } from "./scripts/publishedBlogFiles.mjs";
 import path from "node:path";
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "true" });
@@ -24,11 +24,13 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_GIT_COMMIT_SHA: gitCommitSha,
     NEXT_PUBLIC_BLOG_IDS: JSON.stringify(
-      fs.readdirSync(path.join(import.meta.dirname, "content/blog"))
-        .filter((file) => file.endsWith(".md"))
-        .map((file) => file.slice(0, -3))
+      readPublishedBlogFiles(path.join(import.meta.dirname, "content/blog"))
+        .map(({ slug }) => slug)
         .sort()
     ),
+  },
+  outputFileTracingIncludes: {
+    "/api/rss": ["./content/blog/*.md"],
   },
   async redirects() {
     return [
