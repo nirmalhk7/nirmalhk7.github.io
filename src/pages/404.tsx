@@ -5,7 +5,7 @@ import { trackClick, trackSearch, trackSelectContent, trackResumeOpen } from "@/
 import Link from "next/link";
 import { loadMarkdownFiles } from "@/util/loadMarkdown";
 import { selectedProjects } from '@/util/projectCuration';
-import { BlogFrontmatterInterface } from "@/interfaces/blog";
+import { readPublishedBlogFiles } from "../../scripts/publishedBlogFiles.mjs";
 import { ProjectInterface } from '@/interfaces/projects';
 import { PageHero, PageSection, editorialStyles as styles } from "@/components/Site/Editorial";
 import errorStyles from "@/components/Site/error.styles";
@@ -103,10 +103,7 @@ export const getStaticProps: GetStaticProps<NotFoundPageProps> = async () => {
     getExcerpt: false,
   });
 
-  const blogs = loadMarkdownFiles<BlogFrontmatterInterface>("content/blog", {
-    getContent: false,
-    getExcerpt: false,
-  });
+  const blogs = readPublishedBlogFiles("content/blog");
 
   const searchIndex: SearchItem[] = [
     { title: "Home", url: "/", type: "page" },
@@ -118,9 +115,9 @@ export const getStaticProps: GetStaticProps<NotFoundPageProps> = async () => {
       url: `/projects?id=${encodeURIComponent(p.slug)}`,
       type: "project" as const,
     })),
-    ...blogs.map(b => ({
-      title: b.frontmatter.title,
-      url: `/blog/${b.slug}`,
+    ...blogs.map(({ markdown, slug }) => ({
+      title: markdown.data.title,
+      url: `/blog/${slug}`,
       type: "blog" as const,
     }))
   ];

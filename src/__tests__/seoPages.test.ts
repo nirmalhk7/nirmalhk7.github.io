@@ -1,3 +1,4 @@
+import { readPublishedBlogFiles } from "../../scripts/publishedBlogFiles.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -93,9 +94,8 @@ describe("page SEO contracts", () => {
         typeof entry !== "string" && typeof entry.params?.blogId === "string"
     );
 
-    const expectedSlugs = fs.readdirSync(path.join(process.cwd(), "content/blog"))
-      .filter((file) => file.endsWith(".md"))
-      .map((file) => file.replace(/\.md$/, ""));
+    const expectedSlugs = readPublishedBlogFiles(path.join(process.cwd(), "content/blog"))
+      .map(({ slug }) => slug);
     expect(blogPaths.map(({ params }) => params.blogId).sort()).toEqual(expectedSlugs.sort());
     for (const { params } of blogPaths) {
       const canonical = `https://nirmalhk7.com/blog/${params.blogId}`;
@@ -160,9 +160,8 @@ describe("page SEO contracts", () => {
   });
 
   it('keeps legacy article media in supported Markdown rather than displaying raw HTML', () => {
-    for (const file of fs.readdirSync(path.join(process.cwd(), 'content/blog'))) {
-      const content = fs.readFileSync(path.join(process.cwd(), 'content/blog', file), 'utf8');
-      expect(content).not.toMatch(/<(?:center|img|iframe)\b/i);
+    for (const { markdown } of readPublishedBlogFiles(path.join(process.cwd(), 'content/blog'))) {
+      expect(markdown.content).not.toMatch(/<(?:center|img|iframe)\b/i);
     }
   });
 

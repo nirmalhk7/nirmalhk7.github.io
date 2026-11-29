@@ -67,3 +67,12 @@ test('measures settled single-character searches and clearing without raw query 
   expect(spy).toHaveBeenCalledWith('[Analytics] search_clear',expect.objectContaining({search_scope:'projects'}));
   spy.mockRestore();jest.useRealTimers();
 });
+
+test('ignores surrounding search whitespace and keeps whitespace-only searches on selected work', () => {
+  render(<Projects projects={projects as never} allTags={['C']} pageMetadata={{enableWrap: true, seoMetadata: { title: 'Projects' }}} />);
+  const search = screen.getByRole('searchbox');
+  fireEvent.change(search, { target: { value: '  legacy  ' } });
+  expect(screen.getByRole('button', {name: 'Expand Legacy experiment details'})).toBeInTheDocument();
+  fireEvent.change(search, { target: { value: '   ' } });
+  expect(screen.getByRole('status')).toHaveTextContent('8 projects · Selected work');
+});
