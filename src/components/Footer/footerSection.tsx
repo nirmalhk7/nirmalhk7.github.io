@@ -5,9 +5,7 @@ import { social } from "@/components/Social/socialSection";
 import { trackSelectContent } from "@/util/analytics";
 import styles from "@/components/Home/portfolio.styles";
 
-type FooterSectionProps = { variant?: "default" | "portfolio" };
-
-const FooterSection = React.forwardRef<HTMLElement, FooterSectionProps>((_, ref) => (
+const FooterSection = React.forwardRef<HTMLElement>((_, ref) => (
   <footer ref={ref} className={styles.portfolioFooter}>
     <div className={styles.footerInner}>
       <div className={styles.footerTop}>

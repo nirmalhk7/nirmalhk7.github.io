@@ -179,7 +179,7 @@ export default function HomePage({
         <Link href="/blog" className={styles.allWritingLink}>Read all writing <span aria-hidden="true">↗</span></Link>
       </section>
 
-      <ContactMeSection variant="portfolio" />
+      <ContactMeSection />
     </main>
   );
 }

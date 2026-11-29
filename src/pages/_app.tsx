@@ -11,7 +11,6 @@ import type { AppProps, NextWebVitalsMetric } from "next/app";
 import { DefaultSeo, NextSeo, NextSeoProps } from "next-seo";
 import Navbar from "@/elements/navbar";
 import portfolioStyles from "@/components/Home/portfolio.styles";
-import { QuoteInterface } from "@/components/Quote/quoteSection";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { trackWebVital } from "@/util/analytics";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "framer-motion";
@@ -19,11 +18,8 @@ import { useRouter } from "next/router";
 import { openGraphImage } from "@/util/openGraph";
 
 // Dynamic imports for performance
-const ContactMeSection = dynamic(() => import("@/components/ContactMe/contactMeSection"));
 const FooterSection = dynamic(() => import("@/components/Footer/footerSection"));
-const QuoteSection = dynamic(() => import("@/components/Quote/quoteSection"));
 const CommandPalette = dynamic(() => import("@/components/UI/CommandPalette"), { ssr: false });
-const LegacyEffects = dynamic(() => import("@/components/Site/LegacyEffects"));
 const ContactBand = dynamic(() => import("@/components/Site/Editorial").then((module) => module.ContactBand));
 
 config.autoAddCss = false;
@@ -31,10 +27,9 @@ config.autoAddCss = false;
 export interface DefaultPageProps {
   pageMetadata: {
     enableWrap: boolean,
-    layoutVariant?: "default" | "portfolio",
+    layoutVariant?: "portfolio",
     seoMetadata: NextSeoProps
   }
-  quote?: QuoteInterface;
 }
 
 interface CustomAppProps extends AppProps {
@@ -44,8 +39,6 @@ interface CustomAppProps extends AppProps {
 export default function App({ Component, pageProps }: CustomAppProps) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
-  const layoutVariant = pageProps.pageMetadata?.layoutVariant ?? "portfolio";
-  const isPortfolio = layoutVariant === "portfolio";
   const isResume = router.pathname === "/resume";
 
   useAnalytics();
@@ -53,7 +46,6 @@ export default function App({ Component, pageProps }: CustomAppProps) {
   return (
     <LazyMotion features={domAnimation}>
     <div className="min-h-screen">
-      {!isPortfolio && <LegacyEffects />}
       {!isResume && <CommandPalette />}
       <DefaultSeo
         defaultTitle="Nirmal Khedkar | Software Engineer"
@@ -68,7 +60,7 @@ export default function App({ Component, pageProps }: CustomAppProps) {
         additionalMetaTags={[
           {
             name: "theme-color",
-            content: isPortfolio ? "#f5f2eb" : "#000000",
+            content: "#f5f2eb",
           },
           {
             name: "msapplication-TileColor",
@@ -105,12 +97,12 @@ export default function App({ Component, pageProps }: CustomAppProps) {
       />
       <AnalyticsProvider hideBanner={isResume} />
       {pageProps.pageMetadata ? (
-        <div key="page-content" className={isPortfolio ? portfolioStyles.shell : undefined}>
+        <div key="page-content" className={portfolioStyles.shell}>
           {pageProps.pageMetadata.seoMetadata ? (
             <NextSeo {...pageProps.pageMetadata.seoMetadata} />
           ) : null}
-          {pageProps.pageMetadata.enableWrap ? <Navbar variant={layoutVariant} /> : null}
-          {renderPage({ Component, pageProps, router, isPortfolio, shouldReduceMotion })}
+          {pageProps.pageMetadata.enableWrap ? <Navbar variant="portfolio" /> : null}
+          {renderPage({ Component, pageProps, router, shouldReduceMotion })}
         </div>
       ) : null}
     </div>
@@ -123,12 +115,7 @@ interface PageLayoutProps extends Pick<CustomAppProps, "Component" | "pageProps"
   shouldReduceMotion: boolean | null;
 }
 
-function renderPage({ Component, pageProps, router, isPortfolio, shouldReduceMotion }: PageLayoutProps & { isPortfolio: boolean }) {
-  const props = { Component, pageProps, router, shouldReduceMotion };
-  return isPortfolio ? renderPortfolioPage(props) : renderLegacyPage(props);
-}
-
-function renderPortfolioPage({ Component, pageProps, router, shouldReduceMotion }: PageLayoutProps) {
+function renderPage({ Component, pageProps, router, shouldReduceMotion }: PageLayoutProps) {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <m.div
@@ -141,31 +128,7 @@ function renderPortfolioPage({ Component, pageProps, router, shouldReduceMotion 
       >
         <Component {...pageProps} />
         {pageProps.pageMetadata.enableWrap && router.pathname !== "/" ? <ContactBand /> : null}
-        {pageProps.pageMetadata.enableWrap ? <FooterSection variant="portfolio" /> : null}
-      </m.div>
-    </AnimatePresence>
-  );
-}
-
-function renderLegacyPage({ Component, pageProps, router, shouldReduceMotion }: PageLayoutProps) {
-  return (
-    <AnimatePresence mode="wait">
-      <m.div
-        data-analytics-page={router.asPath.split("?")[0].split("#")[0]}
-        key={router.route}
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 26, scale: 0.985, filter: "blur(8px)" }}
-        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -20, scale: 1.015, filter: "blur(8px)" }}
-        transition={{ duration: shouldReduceMotion ? 0.18 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <Component {...pageProps} />
-        {pageProps.pageMetadata.enableWrap ? (
-          <>
-            <QuoteSection quote={pageProps.quote} />
-            <ContactMeSection />
-            <FooterSection />
-          </>
-        ) : null}
+        {pageProps.pageMetadata.enableWrap ? <FooterSection /> : null}
       </m.div>
     </AnimatePresence>
   );
