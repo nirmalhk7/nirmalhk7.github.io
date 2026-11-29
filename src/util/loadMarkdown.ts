@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { readPublishedBlogFiles } from "../../scripts/publishedBlogFiles.mjs";
 import { BlogFrontmatterInterface } from "@/interfaces/blog";
 import { ProjectFrontmatterInterface } from "@/interfaces/projects";
 
@@ -51,12 +52,11 @@ export interface MarkdownObject<T = Record<string, unknown>> {
   slug: string;
 }
 
-export const loadMarkdownFile = <T = Record<string, unknown>>(
-  path: fs.PathLike,
+function toMarkdownObject<T>(
+  { data: frontmatter, content, excerpt }: matter.GrayMatterFile<string>,
   slug: string,
-  options: LoadMarkdownOptions = { getContent: true, getExcerpt: true }
-): MarkdownObject<T> => {
-  const { data: frontmatter, content, excerpt } = parseMarkdownFile(path);
+  options: LoadMarkdownOptions
+): MarkdownObject<T> {
   const frontmatterSummary = (frontmatter as { summary?: unknown }).summary;
   const resolvedExcerpt =
     typeof frontmatterSummary === "string" && frontmatterSummary.trim().length > 0
@@ -77,7 +77,13 @@ export const loadMarkdownFile = <T = Record<string, unknown>>(
   }
 
   return fileInfo;
-};
+}
+
+export const loadMarkdownFile = <T = Record<string, unknown>>(
+  path: fs.PathLike,
+  slug: string,
+  options: LoadMarkdownOptions = { getContent: true, getExcerpt: true }
+): MarkdownObject<T> => toMarkdownObject<T>(parseMarkdownFile(path), slug, options);
 
 export const loadMarkdownFiles = <T = Record<string, unknown>>(
   path: fs.PathLike,
@@ -101,7 +107,7 @@ function normalizeBlogDate(post: MarkdownObject<RawBlogFrontmatter>): MarkdownOb
   return {
     ...post,
     frontmatter: Number.isFinite(timestamp)
-      ? { ...frontmatter, date: typeof date === "string" ? date : new Date(timestamp).toISOString() }
+      ? { ...post.frontmatter, date: typeof date === "string" ? date : new Date(timestamp).toISOString() }
       : frontmatter,
   };
 }
@@ -115,8 +121,8 @@ export const loadBlogMarkdownFile = (slug: string) => normalizeBlogDate(
 
 export const loadBlogMarkdownFiles = (
   options: LoadMarkdownOptions = { getContent: true, getExcerpt: true }
-) => loadMarkdownFiles<RawBlogFrontmatter>(BLOG_DIR, options)
-  .map(normalizeBlogDate)
+) => readPublishedBlogFiles(BLOG_DIR)
+  .map(({ markdown, slug }) => normalizeBlogDate(toMarkdownObject<RawBlogFrontmatter>(markdown, slug, options)))
   .map(post => ({
     post,
     timestamp: post.frontmatter.date ? Date.parse(post.frontmatter.date) : -Infinity,

@@ -1,9 +1,13 @@
 import fs from 'fs';
 import path from 'path';
+import { readPublishedBlogFiles } from '../../scripts/publishedBlogFiles.mjs';
 import {blogIds,projectIds} from '@/util/analyticsCatalog';
 
 test.each([['blog',blogIds],['projects',projectIds]] as const)('tracking catalog covers published %s content', (directory,ids)=>{
-  const published=fs.readdirSync(path.join(process.cwd(),'content',directory)).filter(file=>file.endsWith('.md')).map(file=>file.slice(0,-3)).sort();
+  const source = path.join(process.cwd(), 'content', directory);
+  const published = directory === 'blog'
+    ? readPublishedBlogFiles(source).map(({ slug }) => slug).sort()
+    : fs.readdirSync(source).filter(file => file.endsWith('.md')).map(file => file.slice(0, -3)).sort();
   expect([...ids].sort()).toEqual(published);
 });
 
@@ -25,6 +29,9 @@ test('analytics discovers added posts and rejects removed posts at config load',
     expect(sanitize('/blog/analytics-catalog-fixture?secret=private')).toBe('/blog/analytics-catalog-fixture');
     expect(sanitize('/blog/analytics-catalog-fixture.txt')).toBe('/unknown');
     expect(sanitize('/blog/not-published')).toBe('/unknown');
+    fs.writeFileSync(post, '---\ntitle: Analytics fixture\ndraft: true\n---\nPost.');
+    sanitize = loadSanitizer();
+    expect(sanitize('/blog/analytics-catalog-fixture')).toBe('/unknown');
     fs.unlinkSync(post);
     sanitize = loadSanitizer();
     expect(sanitize('/blog/analytics-catalog-fixture')).toBe('/unknown');
