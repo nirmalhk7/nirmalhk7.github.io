@@ -5,7 +5,7 @@ import { cleanProjectSummary, normalizeTags, selectedProjects } from "@/util/pro
 import { GetStaticProps } from "next";
 import { PageHero, PageSection, editorialStyles as styles } from "@/components/Site/Editorial";
 import { DefaultPageProps } from "./_app";
-import type { ProjectInterface, ProjectListEntry } from "@/interfaces/projects";
+import type { ProjectFrontmatterInterface, ProjectListEntry } from "@/interfaces/projects";
 import { ProjectListItem } from "@/components/Project/projectListItem";
 import { renderProjectMarkdown } from "@/util/renderMarkdown";
 import { openGraphImage } from "@/util/openGraph";
@@ -59,21 +59,29 @@ const Projects = ({ projects, allTags }: ProjectPageProps) => {
 
 
 export const getStaticProps: GetStaticProps<ProjectPageProps> = async () => {
-  const projectMarkdown = loadMarkdownFiles("content/projects", {
+  const projectMarkdown = loadMarkdownFiles<ProjectFrontmatterInterface>("content/projects", {
     getContent: true,
     getExcerpt: true,
-  }) as unknown as ProjectInterface[];
+  });
   const order = Object.keys(selectedProjects);
   for (const slug of order) {
     if (!projectMarkdown.some((project) => project.slug === slug)) {
       throw new Error(`Missing selected project: ${slug}`);
     }
   }
-  const projects = projectMarkdown.map(({ content, ...project }) => ({
-    ...project,
-    frontmatter: { ...project.frontmatter, title: selectedProjects[project.slug]?.title || project.frontmatter.title, tags: normalizeTags(selectedProjects[project.slug]?.tags || project.frontmatter.tags), summary: selectedProjects[project.slug]?.summary || cleanProjectSummary(project.frontmatter.summary || project.excerpt || '') },
-    contentHtml: renderProjectMarkdown(content),
-  })).sort((a, b) => {
+  const projects = projectMarkdown.map(({ content, excerpt, frontmatter, slug }) => {
+    const brief = selectedProjects[slug];
+    return {
+      slug,
+      excerpt,
+      frontmatter: {
+        title: brief?.title || frontmatter.title,
+        tags: normalizeTags(brief?.tags || frontmatter.tags),
+        summary: brief?.summary || cleanProjectSummary(frontmatter.summary || excerpt || ''),
+      },
+      contentHtml: renderProjectMarkdown(content),
+    };
+  }).sort((a, b) => {
     const rank = (slug: string) => order.includes(slug) ? order.indexOf(slug) : order.length;
     return rank(a.slug) - rank(b.slug) || a.frontmatter.title.localeCompare(b.frontmatter.title);
   });

@@ -13,7 +13,7 @@ import {
   SkillsInterface,
   WorkExperienceInterface,
 } from "@/interfaces";
-import { ProjectInterface } from "@/interfaces/projects";
+import type { FeaturedProjectEntry } from "@/interfaces/projects";
 import { experienceHighlights } from "@/util/experienceHighlights";
 import CinematicStory from "./CinematicStory";
 import RotatingTopics from "./RotatingTopics";
@@ -23,7 +23,7 @@ import styles from "./portfolioHome.styles";
 const ContactMeSection = dynamic(() => import("@/components/ContactMe/contactMeSection"));
 
 type HomePageProps = {
-  projects: ProjectInterface[];
+  projects: FeaturedProjectEntry[];
   recentPosts: Array<{ slug: string; title: string }>;
   workexperience: WorkExperienceInterface[];
   onlineCourses: CourseInterface[];
@@ -131,7 +131,7 @@ export default function HomePage({
             >
               <span className={styles.projectMain}>
                 <span className={styles.projectTitle}>{project.slug === "atskit" ? "ATSKit" : project.frontmatter.title}</span>
-                <span className={styles.projectSummary}>{project.frontmatter.summary || project.excerpt}</span>
+                <span className={styles.projectSummary}>{project.frontmatter.summary}</span>
               </span>
               <span className={styles.projectTags}>{project.frontmatter.tags?.join(" · ") || "Software"}</span>
               <span className={styles.projectArrow} aria-hidden="true">↗</span>

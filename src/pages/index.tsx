@@ -9,7 +9,7 @@ import {
   SkillsInterface,
   WorkExperienceInterface,
 } from "@/interfaces";
-import { ProjectInterface } from "@/interfaces/projects";
+import type { FeaturedProjectEntry, ProjectFrontmatterInterface } from "@/interfaces/projects";
 import { DefaultPageProps } from "./_app";
 import loadYaml from "@/util/loadYaml";
 import { loadBlogMarkdownFiles, loadMarkdownFile } from "@/util/loadMarkdown";
@@ -23,7 +23,7 @@ interface IndexPageProps extends DefaultPageProps {
   cv: ProfilesInterface[];
   membership: MembershipInterface[];
   workexperience: WorkExperienceInterface[];
-  projects: ProjectInterface[];
+  projects: FeaturedProjectEntry[];
   recentPosts: Array<{ slug: string; title: string }>;
 }
 
@@ -89,14 +89,18 @@ export const getStaticProps: GetStaticProps<IndexPageProps> = async () => {
   const projects = featuredProjectSlugs.map((slug) => {
     const projectPath = path.join(process.cwd(), "content", "projects", `${slug}.md`);
     try {
-      const project = loadMarkdownFile<ProjectInterface["frontmatter"]>(projectPath, slug, {
+      loadMarkdownFile<ProjectFrontmatterInterface>(projectPath, slug, {
         getContent: false,
-        getExcerpt: true,
+        getExcerpt: false,
       });
       return {
-        ...project,
-        frontmatter: { ...project.frontmatter, title: selectedProjects[slug].title, tags: selectedProjects[slug].tags, summary: featuredProjectCopy[slug] },
-      } as ProjectInterface;
+        slug,
+        frontmatter: {
+          title: selectedProjects[slug].title,
+          tags: selectedProjects[slug].tags,
+          summary: featuredProjectCopy[slug],
+        },
+      };
     } catch (error) {
       throw new Error(`Homepage featured project "${slug}" could not be loaded from ${projectPath}: ${String(error)}`);
     }

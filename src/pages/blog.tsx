@@ -7,7 +7,7 @@ import { PageHero, PageSection, editorialStyles as styles } from "@/components/S
 import { GetStaticProps } from "next";
 import { loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import { DefaultPageProps } from "./_app";
-import { BlogMiniInterface } from "@/interfaces/blog";
+import type { BlogFrontmatterInterface, BlogMiniInterface } from "@/interfaces/blog";
 import blogWallpaper from "@/assets/images/datacenter.jpg";
 import { openGraphImage } from "@/util/openGraph";
 
@@ -87,16 +87,25 @@ const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
   );
 };
 
+function listFrontmatter({ title, category, date, img }: BlogFrontmatterInterface): BlogMiniInterface["frontmatter"] {
+  return {
+    title,
+    ...(category !== undefined && { category }),
+    ...(date !== undefined && { date }),
+    ...(img !== undefined && { img }),
+  };
+}
+
 export const getStaticProps: GetStaticProps<BlogPageProps> = async () => {
-  const blogDetail = loadBlogMarkdownFiles();
+  const blogDetail = loadBlogMarkdownFiles({ getContent: false, getExcerpt: true });
 
   const miniBlogInformation = blogDetail.map(({ frontmatter, slug, excerpt }) => ({
-    frontmatter,
+    frontmatter: listFrontmatter(frontmatter),
     slug,
     excerpt: frontmatter.description || excerpt || "",
   }));
   const blogs = blogDetail.slice(0, 1).map(({ frontmatter, slug, excerpt }) => ({
-    frontmatter,
+    frontmatter: listFrontmatter(frontmatter),
     slug,
     excerpt,
   }));

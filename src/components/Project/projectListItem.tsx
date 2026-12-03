@@ -1,11 +1,9 @@
 import React from "react";
-import { ProjectInterface } from "@/interfaces/projects";
+import type { ProjectListEntry } from "@/interfaces/projects";
 import { EditorialRow, editorialStyles as styles } from "@/components/Site/Editorial";
 
-type ProjectListItemProject = Omit<ProjectInterface, "content"> & { contentHtml: string };
-
 interface ProjectListItemProps {
-  project: ProjectListItemProject;
+  project: ProjectListEntry;
   isExpanded: boolean;
   onToggle: () => void;
   index: number;
