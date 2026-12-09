@@ -9,6 +9,12 @@ export default function BlogShare({ slug, title }: { slug: string; title: string
   const [status, setStatus] = React.useState('');
   const [manualUrl, setManualUrl] = React.useState('');
   const [copying, setCopying] = React.useState(false);
+  const [nativeAvailable, setNativeAvailable] = React.useState(false);
+  const [sharing, setSharing] = React.useState(false);
+  const nativePending = React.useRef(false);
+  React.useEffect(() => {
+    setNativeAvailable(typeof navigator.share === 'function');
+  }, []);
   const getShare = (method: string) => {
     const tags = {
       utm_source: method,
@@ -57,6 +63,37 @@ export default function BlogShare({ slug, title }: { slug: string; title: string
       setCopying(false);
     }
   };
+  const shareViaDevice = () => {
+    if (nativePending.current || typeof navigator.share !== 'function') return;
+    nativePending.current = true;
+    setSharing(true);
+    setStatus('');
+    setManualUrl('');
+    const { url } = getShare('native');
+    let request: Promise<void>;
+    try {
+      request = navigator.share({ title, url });
+    } catch (error) {
+      if (!(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError')) {
+        recordShare('native', 'native_failed', true);
+        setStatus('Could not share via device. Use Copy link to copy the article link.');
+      }
+      nativePending.current = false;
+      setSharing(false);
+      return;
+    }
+    Promise.resolve(request).then(() => {
+      recordShare('native', 'native_completed');
+      setStatus('Share sheet completed.');
+    }, (error: unknown) => {
+      if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
+      recordShare('native', 'native_failed', true);
+      setStatus('Could not share via device. Use Copy link to copy the article link.');
+    }).finally(() => {
+      nativePending.current = false;
+      setSharing(false);
+    });
+  };
   const buttons = [
     { name: 'X', method: 'x', icon: faXTwitter, href: `https://twitter.com/intent/tweet?${new URLSearchParams({ url: getShare('x').url, text: title })}` },
     { name: 'Facebook', method: 'facebook', icon: faFacebook, href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: getShare('facebook').url })}` },
@@ -69,6 +106,7 @@ export default function BlogShare({ slug, title }: { slug: string; title: string
     <div data-analytics-skip-global="true">
       <div className={styles.shareLinks} aria-label="Share this article">
         <button data-analytics-id="blogshare_control_1" type="button" disabled={copying} onClick={() => copyLink('copy')}>Copy link</button>
+        {nativeAvailable && <button type="button" disabled={sharing} onClick={shareViaDevice}>Share via device</button>}
         {buttons.map(share => (
           <a key={share.method} href={share.href} target="_blank" rel="noopener noreferrer"
             aria-label={`Share on ${share.name}`} title={`Share on ${share.name}`}
