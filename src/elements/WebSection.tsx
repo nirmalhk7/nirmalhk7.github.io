@@ -7,10 +7,9 @@ interface WebSectionProps {
   children: React.ReactNode;
   className?: string;
   id: string; // Make id a required prop
-  deferRender?: boolean;
 }
 
-const WebSection = React.forwardRef<HTMLElement, WebSectionProps>(({ children, className = "", id, deferRender = false }, ref) => {
+const WebSection = React.forwardRef<HTMLElement, WebSectionProps>(({ children, className = "", id }, ref) => {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const updateSpotlight = useMemo(
@@ -32,7 +31,7 @@ const WebSection = React.forwardRef<HTMLElement, WebSectionProps>(({ children, c
     <m.section
       ref={ref}
       id={id}
-      className={`${className} group relative${deferRender ? " defer-render" : ""}`}
+      className={`${className} group relative`}
       onViewportEnter={() => trackSectionView(id)}
       viewport={{ once: true, margin: "-50px" }}
       onMouseMove={handleMouseMove}

@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+import { readPublishedBlogFiles } from "./publishedBlogFiles.mjs";
 
 const BASE_URL = "https://nirmalhk7.com";
 const EXCLUDED_PAGE_FILES = new Set([
@@ -45,19 +45,13 @@ function buildSitemap({
     route: "",
   });
 
-  const blogPosts = fs
-    .readdirSync(blogDir)
-    .filter((file) => file.endsWith(".md"))
-    .map((file) => {
-      const filePath = path.join(blogDir, file);
-      const { data } = matter(fs.readFileSync(filePath, "utf8"));
-      return {
-        draft: data.draft === true,
-        route: `/blog/${file.replace(/\.md$/, "")}`,
-        lastmod: toDate(data.date || statSync(filePath).mtime),
-      };
-    })
-    .filter((post) => !post.draft);
+  const blogPosts = readPublishedBlogFiles(blogDir).map(({ filePath, markdown: { data }, slug }) => {
+    const published = data.date ? new Date(data.date) : null;
+    return {
+      route: `/blog/${slug}`,
+      lastmod: toDate(published && Number.isFinite(published.getTime()) ? published : statSync(filePath).mtime),
+    };
+  });
 
   const urls = [...staticPages, ...blogPosts]
     .sort((left, right) => left.route.localeCompare(right.route))

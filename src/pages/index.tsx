@@ -9,10 +9,10 @@ import {
   SkillsInterface,
   WorkExperienceInterface,
 } from "@/interfaces";
-import { ProjectInterface } from "@/interfaces/projects";
+import type { FeaturedProjectEntry, ProjectFrontmatterInterface } from "@/interfaces/projects";
 import { DefaultPageProps } from "./_app";
 import loadYaml from "@/util/loadYaml";
-import { loadMarkdownFile } from "@/util/loadMarkdown";
+import { loadBlogMarkdownFiles, loadMarkdownFile } from "@/util/loadMarkdown";
 import { selectedProjects } from "@/util/projectCuration";
 import { openGraphImage } from "@/util/openGraph";
 
@@ -23,7 +23,8 @@ interface IndexPageProps extends DefaultPageProps {
   cv: ProfilesInterface[];
   membership: MembershipInterface[];
   workexperience: WorkExperienceInterface[];
-  projects: ProjectInterface[];
+  projects: FeaturedProjectEntry[];
+  recentPosts: Array<{ slug: string; title: string }>;
 }
 
 const featuredProjectCopy: Record<string, string> = {
@@ -35,6 +36,7 @@ const featuredProjectCopy: Record<string, string> = {
 
 export default function IndexPage({
   projects,
+  recentPosts,
   workexperience,
   onlineCourses,
   collegeCourses,
@@ -69,6 +71,7 @@ export default function IndexPage({
       />
       <HomePage
         projects={projects}
+        recentPosts={recentPosts}
         workexperience={workexperience}
         onlineCourses={onlineCourses}
         collegeCourses={collegeCourses}
@@ -86,14 +89,18 @@ export const getStaticProps: GetStaticProps<IndexPageProps> = async () => {
   const projects = featuredProjectSlugs.map((slug) => {
     const projectPath = path.join(process.cwd(), "content", "projects", `${slug}.md`);
     try {
-      const project = loadMarkdownFile<ProjectInterface["frontmatter"]>(projectPath, slug, {
+      loadMarkdownFile<ProjectFrontmatterInterface>(projectPath, slug, {
         getContent: false,
-        getExcerpt: true,
+        getExcerpt: false,
       });
       return {
-        ...project,
-        frontmatter: { ...project.frontmatter, title: selectedProjects[slug].title, tags: selectedProjects[slug].tags, summary: featuredProjectCopy[slug] },
-      } as ProjectInterface;
+        slug,
+        frontmatter: {
+          title: selectedProjects[slug].title,
+          tags: selectedProjects[slug].tags,
+          summary: featuredProjectCopy[slug],
+        },
+      };
     } catch (error) {
       throw new Error(`Homepage featured project "${slug}" could not be loaded from ${projectPath}: ${String(error)}`);
     }
@@ -109,6 +116,8 @@ export const getStaticProps: GetStaticProps<IndexPageProps> = async () => {
       membership: loadYaml<MembershipInterface[]>(path.join(contentDir, "memberships.yaml")),
       workexperience: loadYaml<WorkExperienceInterface[]>(path.join(contentDir, "workexperiences.yaml")),
       projects,
+      recentPosts: loadBlogMarkdownFiles({ getContent: false, getExcerpt: false }).slice(0, 2)
+        .map(({ slug, frontmatter }) => ({ slug, title: frontmatter.title })),
       pageMetadata: {
         enableWrap: true,
         layoutVariant: "portfolio",

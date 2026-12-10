@@ -17,4 +17,12 @@ export interface ProjectInterface {
   slug: string;
 }
 
-export type ProjectListEntry = Omit<ProjectInterface, 'content'> & { contentHtml: string };
+export type FeaturedProjectEntry = {
+  slug: string;
+  frontmatter: Pick<ProjectFrontmatterInterface, 'title' | 'tags' | 'summary'>;
+};
+
+export type ProjectListEntry = FeaturedProjectEntry & {
+  excerpt: string | null;
+  contentHtml: string;
+};

@@ -3,20 +3,21 @@ import React from "react";
 import LatestBlogSection from "@/components/Blog/latestBlogSection";
 import BlogListSection from "@/components/Blog/blogListSection";
 import Link from "next/link";
-import { PageHero, editorialStyles as styles } from "@/components/Site/Editorial";
+import { PageHero, PageSection, editorialStyles as styles } from "@/components/Site/Editorial";
 import { GetStaticProps } from "next";
 import { loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import { DefaultPageProps } from "./_app";
-import { BlogInterface, BlogMiniInterface } from "@/interfaces/blog";
+import type { BlogFrontmatterInterface, BlogMiniInterface } from "@/interfaces/blog";
 import blogWallpaper from "@/assets/images/datacenter.jpg";
 import { openGraphImage } from "@/util/openGraph";
 
 interface BlogPageProps extends DefaultPageProps {
-  blogs: BlogInterface[];
+  blogs: BlogMiniInterface[];
   blogsMiniInformation: BlogMiniInterface[];
 }
 
 const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
+  const latestBlog = blogs[0];
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -72,29 +73,45 @@ const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
         image={blogWallpaper}
         imageAlt="Rows of servers in a data center"
       >
-        <Link href="#blog-first">Explore the writing <span aria-hidden="true">↓</span></Link>
+        {latestBlog && <Link href="#blog-first">Explore the writing <span aria-hidden="true">↓</span></Link>}
       </PageHero>
-      <LatestBlogSection
-        frontmatter={blogs[0].frontmatter}
-        excerpt={blogs[0].excerpt}
-        slug={blogs[0].slug}
-      />
-      <BlogListSection blogItems={blogsMiniInformation} />
+      {latestBlog ? (
+        <>
+          <LatestBlogSection {...latestBlog} />
+          <BlogListSection blogItems={blogsMiniInformation} />
+        </>
+      ) : (
+        <PageSection><p>No articles have been published yet.</p></PageSection>
+      )}
     </main>
   );
 };
 
-export const getStaticProps: GetStaticProps<BlogPageProps> = async () => {
-  const blogDetail = loadBlogMarkdownFiles();
+function listFrontmatter({ title, category, date, img }: BlogFrontmatterInterface): BlogMiniInterface["frontmatter"] {
+  return {
+    title,
+    ...(category !== undefined && { category }),
+    ...(date !== undefined && { date }),
+    ...(img !== undefined && { img }),
+  };
+}
 
-  const miniBlogInformation = blogDetail.map((blog) => ({
-    ...blog,
-    content: "",
-    excerpt: blog.frontmatter.description || blog.excerpt || "",
+export const getStaticProps: GetStaticProps<BlogPageProps> = async () => {
+  const blogDetail = loadBlogMarkdownFiles({ getContent: false, getExcerpt: true });
+
+  const miniBlogInformation = blogDetail.map(({ frontmatter, slug, excerpt }) => ({
+    frontmatter: listFrontmatter(frontmatter),
+    slug,
+    excerpt: frontmatter.description || excerpt || "",
+  }));
+  const blogs = blogDetail.slice(0, 1).map(({ frontmatter, slug, excerpt }) => ({
+    frontmatter: listFrontmatter(frontmatter),
+    slug,
+    excerpt,
   }));
   return {
     props: {
-      blogs: blogDetail,
+      blogs,
       blogsMiniInformation: miniBlogInformation,
       pageMetadata: {
         enableWrap: true,

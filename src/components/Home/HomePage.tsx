@@ -13,7 +13,7 @@ import {
   SkillsInterface,
   WorkExperienceInterface,
 } from "@/interfaces";
-import { ProjectInterface } from "@/interfaces/projects";
+import type { FeaturedProjectEntry } from "@/interfaces/projects";
 import { experienceHighlights } from "@/util/experienceHighlights";
 import CinematicStory from "./CinematicStory";
 import RotatingTopics from "./RotatingTopics";
@@ -23,7 +23,8 @@ import styles from "./portfolioHome.styles";
 const ContactMeSection = dynamic(() => import("@/components/ContactMe/contactMeSection"));
 
 type HomePageProps = {
-  projects: ProjectInterface[];
+  projects: FeaturedProjectEntry[];
+  recentPosts: Array<{ slug: string; title: string }>;
   workexperience: WorkExperienceInterface[];
   onlineCourses: CourseInterface[];
   collegeCourses: CourseInterface[];
@@ -34,6 +35,7 @@ type HomePageProps = {
 
 export default function HomePage({
   projects,
+  recentPosts,
   workexperience,
   onlineCourses,
   collegeCourses,
@@ -129,7 +131,7 @@ export default function HomePage({
             >
               <span className={styles.projectMain}>
                 <span className={styles.projectTitle}>{project.slug === "atskit" ? "ATSKit" : project.frontmatter.title}</span>
-                <span className={styles.projectSummary}>{project.frontmatter.summary || project.excerpt}</span>
+                <span className={styles.projectSummary}>{project.frontmatter.summary}</span>
               </span>
               <span className={styles.projectTags}>{project.frontmatter.tags?.join(" · ") || "Software"}</span>
               <span className={styles.projectArrow} aria-hidden="true">↗</span>
@@ -171,12 +173,13 @@ export default function HomePage({
 
       <section data-reveal className={styles.writing} id="blog" aria-labelledby="writing-heading">
         <h2 id="writing-heading">How I approach <RotatingTopics /></h2>
-        <Link href="/blog/homelab_gitops">Homelab configuration with GitOps <span aria-hidden="true">↗</span></Link>
-        <Link href="/blog/homelab_architect">Homelab architecture and access control <span aria-hidden="true">↗</span></Link>
+        {recentPosts.map(({ slug, title }) => (
+          <Link key={slug} href={`/blog/${slug}`}>{title} <span aria-hidden="true">↗</span></Link>
+        ))}
         <Link href="/blog" className={styles.allWritingLink}>Read all writing <span aria-hidden="true">↗</span></Link>
       </section>
 
-      <ContactMeSection variant="portfolio" />
+      <ContactMeSection />
     </main>
   );
 }

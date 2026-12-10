@@ -1,7 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { loadBlogMarkdownFiles } from "@/util/loadMarkdown";
 import RSS from "rss";
-import dayjs from "dayjs";
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "GET") {
@@ -36,7 +35,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       title: post.frontmatter.title,
       description: post.frontmatter.description || "",
       url: `https://nirmalhk7.com/blog/${post.slug}?utm_source=rss`,
-      date: dayjs(post.frontmatter.date).format("DD MMM YYYY"),
+      date: post.frontmatter.date || "",
       categories: post.frontmatter.category,
       author: "Nirmal Khedkar"
     });

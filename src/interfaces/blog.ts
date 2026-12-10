@@ -4,15 +4,17 @@ export interface BlogFrontmatterInterface {
   title: string;
   img?: string;
   date?: string;
+  draft?: boolean;
   description?: string;
 }
 
 export interface BlogMiniInterface {
-  frontmatter?: BlogFrontmatterInterface;
+  frontmatter?: Pick<BlogFrontmatterInterface, "title" | "description" | "date" | "img"> & Partial<Pick<BlogFrontmatterInterface, "category">>;
   excerpt: string | null | undefined;
   slug: string;
 }
 
 export interface BlogInterface extends BlogMiniInterface {
+  frontmatter?: BlogFrontmatterInterface;
   content: string | null;
 }

@@ -13,9 +13,16 @@ function useOverHero(pathname: string, open: boolean) {
   const [overHero, setOverHero] = useState(true);
   useEffect(() => {
     const hero = document.getElementById('max-jumbo') || document.querySelector<HTMLElement>('[data-navigation-hero]');
+    if (open || !hero) {
+      setOverHero(false);
+      return;
+    }
+    let previous: boolean | undefined;
     const update = () => {
-      const boundary = heroBoundary(hero);
-      setOverHero(!open && boundary !== undefined && boundary > 0);
+      const overHero = (heroBoundary(hero) ?? 0) > 0;
+      if (overHero === previous) return;
+      previous = overHero;
+      setOverHero(overHero);
     };
     const schedule = createRafThrottled(update);
     update();
