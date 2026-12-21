@@ -5,6 +5,42 @@ import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { trackEvent, trackShare } from '@/util/analytics';
 import styles from './article.styles';
 
+function isShareCancellation(error: unknown) {
+  return error !== null && typeof error === 'object' && 'name' in error && error.name === 'AbortError';
+}
+
+function getShare(slug: string, method: string) {
+  const tags = {
+    utm_source: method,
+    utm_medium: method === 'email' ? 'email' : method === 'copy' ? 'referral' : 'social',
+    utm_campaign: 'blog_share',
+    utm_content: 'article_footer',
+    utm_term: slug,
+  };
+  return {
+    tags,
+    url: `https://nirmalhk7.com/blog/${encodeURIComponent(slug)}?${new URLSearchParams(tags)}`,
+  };
+}
+
+function recordShare(slug: string, method: string, action: string, failed = false) {
+  const { tags } = getShare(slug, method);
+  const details = {
+    ...tags,
+    share_action: action,
+    share_placement: 'article_footer',
+    shared_at: new Date().toISOString(),
+    // GA4 string parameters have a 100-character limit; tags are sent separately.
+    shared_path: `/blog/${slug}`,
+    transport_type: 'beacon',
+  };
+  if (failed) {
+    trackEvent('share_error', { method, content_type: 'blog_post', item_id: slug, ...details });
+  } else {
+    trackShare(method, 'blog_post', slug, details);
+  }
+}
+
 export default function BlogShare({ slug, title }: { slug: string; title: string }) {
   const [status, setStatus] = React.useState('');
   const [manualUrl, setManualUrl] = React.useState('');
@@ -15,91 +51,51 @@ export default function BlogShare({ slug, title }: { slug: string; title: string
   React.useEffect(() => {
     setNativeAvailable(typeof navigator.share === 'function');
   }, []);
-  const getShare = (method: string) => {
-    const tags = {
-      utm_source: method,
-      utm_medium: method === 'email' ? 'email' : method === 'copy' ? 'referral' : 'social',
-      utm_campaign: 'blog_share',
-      utm_content: 'article_footer',
-      utm_term: slug,
-    };
-    return {
-      tags,
-      url: `https://nirmalhk7.com/blog/${encodeURIComponent(slug)}?${new URLSearchParams(tags)}`,
-    };
-  };
-  const recordShare = (method: string, action: string, failed = false) => {
-    const { tags } = getShare(method);
-    const details = {
-      ...tags,
-      share_action: action,
-      share_placement: 'article_footer',
-      shared_at: new Date().toISOString(),
-      // GA4 string parameters have a 100-character limit; tags are sent separately.
-      shared_path: `/blog/${slug}`,
-      transport_type: 'beacon',
-    };
-    if (failed) {
-      trackEvent('share_error', { method, content_type: 'blog_post', item_id: slug, ...details });
-    } else {
-      trackShare(method, 'blog_post', slug, details);
-    }
-  };
   const copyLink = async (method: 'copy' | 'instagram') => {
     setCopying(true);
     setManualUrl('');
-    const { url } = getShare(method);
+    const { url } = getShare(slug, method);
     try {
       await navigator.clipboard.writeText(url);
       setStatus(method === 'instagram'
         ? 'Instagram link copied. Paste it into a Story link sticker, bio, or message in Instagram.'
         : 'Link copied. Ready to share.');
-      recordShare(method, 'link_copied');
+      recordShare(slug, method, 'link_copied');
     } catch {
       setManualUrl(url);
       setStatus('Could not copy automatically. Select and copy the tagged link below.');
-      recordShare(method, 'copy_failed', true);
+      recordShare(slug, method, 'copy_failed', true);
     } finally {
       setCopying(false);
     }
   };
-  const shareViaDevice = () => {
+  const shareViaDevice = async () => {
     if (nativePending.current || typeof navigator.share !== 'function') return;
     nativePending.current = true;
     setSharing(true);
     setStatus('');
     setManualUrl('');
-    const { url } = getShare('native');
-    let request: Promise<void>;
+    const { url } = getShare(slug, 'native');
     try {
-      request = navigator.share({ title, url });
+      await navigator.share({ title, url });
     } catch (error) {
-      if (!(error && typeof error === 'object' && 'name' in error && error.name === 'AbortError')) {
-        recordShare('native', 'native_failed', true);
-        setStatus('Could not share via device. Use Copy link to copy the article link.');
-      }
-      nativePending.current = false;
-      setSharing(false);
-      return;
-    }
-    Promise.resolve(request).then(() => {
-      recordShare('native', 'native_completed');
-      setStatus('Share sheet completed.');
-    }, (error: unknown) => {
-      if (error && typeof error === 'object' && 'name' in error && error.name === 'AbortError') return;
-      recordShare('native', 'native_failed', true);
+      if (isShareCancellation(error)) return;
+      recordShare(slug, 'native', 'native_failed', true);
       setStatus('Could not share via device. Use Copy link to copy the article link.');
-    }).finally(() => {
+      return;
+    } finally {
       nativePending.current = false;
       setSharing(false);
-    });
+    }
+    recordShare(slug, 'native', 'native_completed');
+    setStatus('Share sheet completed.');
   };
   const buttons = [
-    { name: 'X', method: 'x', icon: faXTwitter, href: `https://twitter.com/intent/tweet?${new URLSearchParams({ url: getShare('x').url, text: title })}` },
-    { name: 'Facebook', method: 'facebook', icon: faFacebook, href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: getShare('facebook').url })}` },
-    { name: 'LinkedIn', method: 'linkedin', icon: faLinkedin, href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url: getShare('linkedin').url })}` },
-    { name: 'Bluesky', method: 'bluesky', icon: faBluesky, href: `https://bsky.app/intent/compose?${new URLSearchParams({ text: `${title}\n\n${getShare('bluesky').url}` })}` },
-    { name: 'Email', method: 'email', icon: faEnvelope, href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\n${getShare('email').url}`)}` },
+    { name: 'X', method: 'x', icon: faXTwitter, href: `https://twitter.com/intent/tweet?${new URLSearchParams({ url: getShare(slug, 'x').url, text: title })}` },
+    { name: 'Facebook', method: 'facebook', icon: faFacebook, href: `https://www.facebook.com/sharer/sharer.php?${new URLSearchParams({ u: getShare(slug, 'facebook').url })}` },
+    { name: 'LinkedIn', method: 'linkedin', icon: faLinkedin, href: `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url: getShare(slug, 'linkedin').url })}` },
+    { name: 'Bluesky', method: 'bluesky', icon: faBluesky, href: `https://bsky.app/intent/compose?${new URLSearchParams({ text: `${title}\n\n${getShare(slug, 'bluesky').url}` })}` },
+    { name: 'Email', method: 'email', icon: faEnvelope, href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${title}\n\n${getShare(slug, 'email').url}`)}` },
   ];
 
   return (
@@ -110,7 +106,7 @@ export default function BlogShare({ slug, title }: { slug: string; title: string
         {buttons.map(share => (
           <a key={share.method} href={share.href} target="_blank" rel="noopener noreferrer"
             aria-label={`Share on ${share.name}`} title={`Share on ${share.name}`}
-            onClick={() => recordShare(share.method, 'composer_opened')}>
+            onClick={() => recordShare(slug, share.method, 'composer_opened')}>
             <FontAwesomeIcon icon={share.icon} aria-hidden="true" />
             <span className="sr-only">{share.name}</span>
           </a>
