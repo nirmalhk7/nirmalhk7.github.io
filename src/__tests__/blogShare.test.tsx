@@ -17,7 +17,7 @@ describe('blog sharing', () => {
   afterEach(() => {
     jest.restoreAllMocks();
     if (originalShare) Object.defineProperty(navigator, 'share', originalShare);
-    else delete (navigator as Navigator & { share?: (data: ShareData) => Promise<void> }).share;
+    else Reflect.deleteProperty(navigator, 'share');
   });
 
   it('shows native sharing only when available and calls it with the tagged article payload', async () => {
@@ -36,7 +36,7 @@ describe('blog sharing', () => {
   });
 
   it('keeps native sharing hidden when unsupported', () => {
-    delete (navigator as Navigator & { share?: (data: ShareData) => Promise<void> }).share;
+    Reflect.deleteProperty(navigator, 'share');
     render(<BlogShare slug="post" title="Post" />);
     expect(screen.queryByRole('button', { name: 'Share via device' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
@@ -115,6 +115,7 @@ describe('blog sharing', () => {
     writeText.mockRejectedValueOnce(new Error('clipboard denied'));
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }));
     const manual = await screen.findByRole('textbox', { name: 'Share link to copy' });
+    if (!(manual instanceof HTMLInputElement)) throw new Error('Expected a selectable share link input');
     expect(manual.value).toContain('utm_source=copy');
     fireEvent.focus(manual);
     expect(manual.selectionStart).toBe(0);

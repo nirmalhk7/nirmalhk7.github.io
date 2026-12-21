@@ -12,6 +12,7 @@
     "gen-sitemap": "node scripts/generate-sitemap.mjs",
     "get-rss": "node src/util/generateRss.js",
     "get-resume": "curl -L -o public/Resume.pdf 'https://drive.google.com/uc?export=download&id=19hL9Zho2yynl-VBcfk6D5k88_L_ZlJnd' && ls -lh public/Resume.pdf",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "jest --passWithNoTests",
     "check-performance": "node scripts/check-performance-budgets.mjs",
     "check-project-markdown": "node scripts/check-project-markdown.mjs",

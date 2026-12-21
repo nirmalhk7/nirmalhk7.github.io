@@ -39,6 +39,9 @@ jobs:
       - name: Install dependencies
         run: npm i -f
 
+      - name: Typecheck application and tests
+        run: npm run typecheck
+
       - name: Run tests
         run: npm test
 
