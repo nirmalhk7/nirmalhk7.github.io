@@ -80,10 +80,11 @@ describe('blog sharing', () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
-  it('treats AbortError as neutral and permits retry without clipboard activity', async () => {
-    const share = jest.fn()
-      .mockRejectedValueOnce(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
-      .mockResolvedValueOnce(undefined);
+  it.each(['reject', 'throw'] as const)('treats AbortError (%s) as neutral and permits retry without clipboard activity', async mode => {
+    const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' });
+    const share = jest.fn().mockResolvedValue(undefined);
+    if (mode === 'throw') share.mockImplementationOnce(() => { throw abort; });
+    else share.mockRejectedValueOnce(abort);
     Object.defineProperty(navigator, 'share', { configurable: true, value: share });
     render(<BlogShare slug="post" title="Post" />);
     const button = await screen.findByRole('button', { name: 'Share via device' });
