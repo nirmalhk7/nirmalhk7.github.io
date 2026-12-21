@@ -138,48 +138,50 @@ const BlogTemplate = ({
           <Link href="/blog">← All writing</Link>
         </PageHero>
         <PageSection>
-          <div className={articleStyles.articleMeta}>
-            <span>{current.frontmatter?.date}</span>
-            <span>{current.frontmatter?.category?.join(" / ")}</span>
-            <span>By Nirmal Khedkar</span>
-          </div>
-          <div data-analytics-exposure={current.slug} data-analytics-reading="true">
-          <ReactMarkdown
-            className={articleStyles.articleBody}
-            components={{
-              ...markdownHeadings,
-              code({ inline, className, children, ...props }) {
-                const match = /language-(\w+)/.exec(className || "");
-                return !inline && match ? (
-                  <SyntaxHighlighter
-                    {...props}
-                    // eslint-disable-next-line react/no-children-prop
-                    children={String(children).replace(/\n$/, "")}
-                    style={atomDark}
-                    language={match[1]}
-                    PreTag="div"
-                  />
-                ) : <code {...props} className={className}>{children}</code>;
-              },
-              img({ src, alt }) {
-                return (
-                  <span className={articleStyles.articleImage}>
-                    <Image src={src || ""} alt={alt || "Article image"} fill sizes="(max-width: 767px) calc(100vw - 44px), (max-width: 1612px) 84vw, 1360px" />
-                  </span>
-                );
-              },
-            }}
-          >
-            {current.content || ""}
-          </ReactMarkdown>
-          </div>
-          <div className={articleStyles.articleFooter}>
-            <p>Share this article</p>
-            <BlogShare slug={current.slug} title={current.frontmatter?.title || "Article"} />
-            <ul className={styles.tagList} aria-label="Article tags">
-              {current.frontmatter?.tags?.map((tag) => <li key={tag}>{tag}</li>)}
-            </ul>
-            <Link href="/blog" className={styles.textLink}>Read all writing <span aria-hidden="true">↗</span></Link>
+          <div className={articleStyles.articleColumn}>
+            <div className={articleStyles.articleMeta}>
+              <span>{current.frontmatter?.date}</span>
+              <span>{current.frontmatter?.category?.join(" / ")}</span>
+              <span>By Nirmal Khedkar</span>
+            </div>
+            <div data-analytics-exposure={current.slug} data-analytics-reading="true">
+              <ReactMarkdown
+                className={articleStyles.articleBody}
+                components={{
+                  ...markdownHeadings,
+                  code({ inline, className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    return !inline && match ? (
+                      <SyntaxHighlighter
+                        {...props}
+                        // eslint-disable-next-line react/no-children-prop
+                        children={String(children).replace(/\n$/, "")}
+                        style={atomDark}
+                        language={match[1]}
+                        PreTag="div"
+                      />
+                    ) : <code {...props} className={className}>{children}</code>;
+                  },
+                  img({ src, alt }) {
+                    return (
+                      <span className={articleStyles.articleImage}>
+                        <Image src={src || ""} alt={alt || "Article image"} fill sizes="(max-width: 767px) calc(100vw - 44px), 736px" />
+                      </span>
+                    );
+                  },
+                }}
+              >
+                {current.content || ""}
+              </ReactMarkdown>
+            </div>
+            <div className={articleStyles.articleFooter}>
+              <p>Share this article</p>
+              <BlogShare slug={current.slug} title={current.frontmatter?.title || "Article"} />
+              <ul className={styles.tagList} aria-label="Article tags">
+                {current.frontmatter?.tags?.map((tag) => <li key={tag}>{tag}</li>)}
+              </ul>
+              <Link href="/blog" className={styles.textLink}>Read all writing <span aria-hidden="true">↗</span></Link>
+            </div>
           </div>
         </PageSection>
       </main>
