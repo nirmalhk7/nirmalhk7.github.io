@@ -48,7 +48,8 @@ export default function IndexPage({
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Nirmal Khedkar",
-    jobTitle: "Software Engineer",
+    jobTitle: "AI Engineer",
+    knowsAbout: ["AI agent orchestration", "Voice agents", "Backend infrastructure"],
     url: "https://nirmalhk7.com",
     alumniOf: [
       {
@@ -122,13 +123,13 @@ export const getStaticProps: GetStaticProps<IndexPageProps> = async () => {
         enableWrap: true,
         layoutVariant: "portfolio",
         seoMetadata: {
-          title: "Nirmal Khedkar | Backend & Infrastructure Software Engineer",
-          description: "Nirmal Khedkar is a software engineer whose portfolio includes backend services at Visa, dispatch software at ZOLL Data Systems, and Kubernetes tooling.",
+          title: "AI Engineer Specializing in Backend Systems",
+          description: "Nirmal Khedkar builds AI agents and backend systems. Explore Whirlwind and his work at Visa and ZOLL. Open to full-time and contract AI engineering roles.",
           canonical: "https://nirmalhk7.com",
           openGraph: {
             type: "website",
             url: "https://nirmalhk7.com",
-            images: [openGraphImage("I build & ship backend systems.", "Nirmal Khedkar | Backend and infrastructure experience at Visa and ZOLL", "home")],
+            images: [openGraphImage("I build AI agents and backend systems.", "Nirmal Khedkar | Whirlwind, Visa and ZOLL", "home")],
           },
         },
       },

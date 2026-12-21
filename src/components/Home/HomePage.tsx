@@ -147,10 +147,14 @@ export default function HomePage({
           <p>
             I completed my undergraduate studies at NITK Surathkal before earning a Master of Science in Computer Science at the University of Colorado Boulder. My experience connects backend and infrastructure work with hands-on frontend development, including the entire ScholarHub frontend.
           </p>
+          <p>
+            I built <a href="https://github.com/nirmalhk7/whirlwind">Whirlwind</a> so coding agents can resume interrupted work without repeating completed steps. I’m open to full-time and contract AI engineering roles.
+          </p>
           <ul className={styles.socialLinks} aria-label="Professional profiles">
             {socialLinks.map((profile) => (
               <li key={profile.name}><a href={profile.url} target="_blank" rel="noopener noreferrer">{profile.name} <span aria-hidden="true">↗</span></a></li>
             ))}
+            <li><a href="/llms.txt">AI engineering profile (llms.txt)</a></li>
           </ul>
         </div>
         <div data-reveal className={styles.aboutDetails}>

@@ -82,8 +82,8 @@ export default function CinematicStory() {
               <span className={styles.displayName} aria-hidden="true">I BUILD &amp; SHIP BACKEND SYSTEMS.</span>
               <span className={styles.srOnly}>Nirmal Khedkar. I build and ship backend systems.</span>
             </h1>
-            <p className={styles.positioning}>Backend &amp; infrastructure engineer.</p>
-            <p className={styles.range}>Production services at Visa. Dispatch software at ZOLL. Kubernetes tooling in my projects.</p>
+            <p className={styles.positioning}>AI engineer focused on backend systems.</p>
+            <p className={styles.range}>Production services at Visa. Dispatch software at ZOLL. Coding agents in Whirlwind.</p>
             <p className={styles.proof}>Visa · ZOLL Data Systems · NITK Surathkal · MS CS, CU Boulder</p>
             <div className={styles.actions}>
               <Link data-analytics-skip-global="true"

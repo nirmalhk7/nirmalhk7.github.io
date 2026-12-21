@@ -11,7 +11,7 @@ it("renders the hero and every engineering chapter in static HTML before motion 
   const html = renderToStaticMarkup(<CinematicStory />);
   expect(html).toContain("I BUILD &amp; SHIP BACKEND SYSTEMS.");
   expect(html).toContain(">Nirmal Khedkar</p>");
-  expect(html).toContain("Backend &amp; infrastructure engineer.");
+  expect(html).toContain("AI engineer focused on backend systems.");
   expect(html).toContain("Visa · ZOLL Data Systems · NITK Surathkal · MS CS, CU Boulder");
   const document = new DOMParser().parseFromString(html, "text/html");
   const chapters = document.querySelectorAll("[data-story-stage]");
