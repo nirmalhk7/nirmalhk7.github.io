@@ -1,135 +1,30 @@
 # Nirmal Khedkar
 
-Expert Software Engineer specializing in full-stack development, distributed systems, and mobile applications.
+> Nirmal Khedkar is an AI engineer and backend software engineer who builds reliable coding agents, voice agents and machine learning integrations. His work focuses on how agents recover from crashes, retrieve relevant context and verify that tools actually ran.
 
-## Summary
-From my experience, I bring a wealth of knowledge and experience to the table in a variety of areas, including expertise in all major JavaScript frameworks, proficiency in Spring Boot, and both native and hybrid mobile development. I also have experience in cloud deployment and working with both SQL and NoSQL databases. In addition, I am eager to continue developing my understanding of software deployment and cloud architecture, and am always looking for new opportunities to expand my skillset in these areas.
+## Hiring
 
+- [Contact Nirmal Khedkar](https://nirmalhk7.com/#contact) — Nirmal is open to full-time and contract AI engineering roles now. Contact him to discuss the project and confirm a start date.
+- [LinkedIn](https://www.linkedin.com/in/nirmalhk7/) — Professional profile and direct messages.
 
-I also completed a Masters of Science in Computer Science at **a major US University**.
+## Engineering experience
 
-## Skills
-C/C++, JAVA, Python, Javascript, GraphQL, MySQL, MongoDB, SpringBoot, Angular, Jekyll, Ruby on Rails, Android, Dialogflow, React, React Native, Numpy, Pandas, Scikit-Learn, Ionic, Gatsby, Postgresql, Solidity, Lodash, Project Reactor
+- [Work history](https://nirmalhk7.com/#workexperience) — Selected results reported by Nirmal.
+  - Tuned and integrated a recommendation model into a C#/.NET ambulance dispatch engine, cutting assignment time approximately 30% while refactoring scheduling logic and data-access components.
+  - Rearchitected multiple Developer Platform authentication and transaction-processing services from blocking request flows to non-blocking Reactor pipelines, redesigning downstream API integrations and improving per-instance throughput by 30% in equivalent pre-production load tests.
 
-## Experience
+## AI engineering projects and technical writing
 
-### Software Engineer Intern (During MS) | a healthcare data systems company | May 2025 - Aug 2025
-- Tuned and integrated a recommendation model into a C#/.NET ambulance dispatch engine, cutting assignment time approximately 30% while refactoring scheduling logic and data-access components.
+- [Whirlwind source code](https://github.com/nirmalhk7/whirlwind) — Nirmal's open-source orchestrator coordinates coding agents through planning, implementation, testing and review. Go and SQLite keep track of completed work so interrupted runs can resume.
+- [I Built a Go Agent Orchestrator Around SQLite Leases and Crash Recovery](https://nirmalhk7.com/blog/go-sqlite-agent-recovery) — Inside my Go agent orchestrator: SQLite leases, idempotent requests, and durable checkpoints that keep interrupted coding workflows from starting over.
+- [An Email Isn’t a Job Queue: Coordinating Guild.AI Runs, Retries, and Replies](https://nirmalhk7.com/blog/guido-guild-email-workflow) — Inside Guido's Guild.AI workflow: distinguishing accepted runs from completed drafts, preserving retry identity, and delivering rental recommendations by email.
+- [“Let Me Check” Isn’t a Tool Call: Grounding a LiveKit Voice Agent With MCP](https://nirmalhk7.com/blog/livekit-mcp-voice-research) — An audio-only agent, two instruction layers, and a misleading test verdict: wiring Keenable MCP into LiveKit and tracing research before spoken answers.
+- [Eight OpenCode Subagents, One Tracker, and the Problem of Who Gets to Write](https://nirmalhk7.com/blog/opencode-subagents-one-tracker) — How I designed a resumable job-scoring pipeline with eight OpenCode subagents, durable receipts, strict write ownership, and safe recovery after interruptions.
+- [I Gave Coding Agents a Search Engine with SQLite FTS5 and MCP](https://nirmalhk7.com/blog/sqlite-fts5-agent-memory) — How I built searchable memory for coding agents with SQLite FTS5, weighted BM25, scoped MCP tools, and durable limits on what enters each prompt.
 
-### Software Engineer | a global financial services company | Jun 2022 - Jul 2024
-- Rearchitected multiple Developer Platform authentication and transaction-processing services from blocking request flows to non-blocking Reactor pipelines, redesigning downstream API integrations and improving per-instance throughput by 30% in equivalent pre-production load tests.
-- Built Jenkins CI/CD security gates across 8 services using SAST, DAST, dependency scanning, and SonarQube to block failing deployments; contributed to an estimated 35% reduction in reported vulnerabilities.
-- Owned Java 8-to-17 migration across 4 production Spring Boot services, benchmarking JVM configurations, presenting data-backed tuning recommendations, and deploying without performance regressions.
-- Triaged live production incidents across payment APIs, using Splunk, Grafana, and Jenkins history to diagnose deployment, configuration, and customer-reported issues and coordinate cross-service fixes.
+## Optional
 
-### Founding Software Engineer (Part Time / Undergrad) | a technology startup | Oct 2019 - May 2021
-- Owned end-to-end engineering for an electronics repair marketplace, selecting the technology stack and building web/mobile applications and backend services from scratch.
-- Integrated Razorpay payments and launched the marketplace to production, supporting 25–30 paid orders/week.
-- Built reusable shared libraries and CI/CD pipelines to streamline cross-platform development, automate build and release workflows, and keep web/mobile delivery consistent as the engineering team expanded from 2 to 5 engineers.
-
-### Software Engineering Intern | a global financial services company | May 2021 - Jul 2021
-- Analyzed Visa Developer Platform API, product, route, and client traffic using SQL and GraphQL to identify adoption, throttling, and load patterns for product stakeholders.
-- Built a unified backend and React analytics dashboard with load-prediction logic; evaluated API gateway endpoint performance and observed a 15% latency improvement in production-environment testing.
-
-## Projects
-
-### CP
-CP Repository for all CP Platforms/Interview Practice attempts.
-
-### HealthnFitness
-Develop fitness pseudo web application targeting health-conscious people to track their habits assisted by registered nutritionists, pathologists, and health coaches in order to ultimately lower the risk of lifestyle disorders.
-
-### ML-Coursera
-[ML-Coursera] This repo contains my solutions of Machine Learning by Andrew Ng, which is available on Coursera. Find the actual repo without my solutions here Coursera Machine Learning MOOC by Andrew Ng Python Programming Assignments
-
-### MedicalVR
-
-
-### TCP-ChatApp
-TCP-ChatApp Chat App with TCP Sockets, Multithreading, Diffie Hellman Encryption and Java 'coz its good.
-
-### Web-Complexity-Analysis
-Installation Guidelines - (optional) Activate your virtualenv - Install Selenium > pip install selenium - Install prettytable and browsermobproxy - Download the browsermobproxy executables from here. - Unzip the downloaded zip file in this project's root. - Install requests. BrowserMob-Proxy Installation Steps
-
-### atskit
-<p align="center"> <strong>ATSKit</strong><br> <em>A Python toolkit for listing jobs across applicant tracking systems.</em> </p>
-
-### AuthFather
-Description on AuthFather.
-
-### Automatic Generation of Topic Labels
-Link
-
-### bellman-ford
-bellman-ford Discrete Maths Project for a technical institute IT 3rd Semester
-
-### CollegeGO
-App to facilitate a college going student. Includes timetable, attendance logging and exam and holidays reminder.
-
-### crypto
-About The Crypto can be used to send information encrypted. Before you begin conversation, all you need is:- A Security Number and Security Passkey Your partner's Silver Key. Your Silver Key.
-
-### dotfiles
-Portable shell, Git, and helper configuration for my machines.
-
-### farmer-Market
-farmer-Market !Node.js CI --- Find an exhaustive todo list- here
-
-### firstaidman
-UK charity St. John Ambulance estimates that 150,000 people could be dying without appropriate first aid treatment every year. Their survey found that 59% of the people would not be confident while providing First Aid. Even more shocking is the fact that 24% of the people would ignore the patient in need.
-
-### FOSS - JS Libraries
-Following are my Javascript FOSS contributions: - @a technology startup/authfather (Owner) - @devfolio/react-otp-input/pull/228 - @devfolio/react-otp-input/pull/227 - @devfolio/scroll-in/pull/121 - @devfolio/react-otp-input/pull/207
-
-### geth-testnet-box
-geth-testnet-box Inspired from freewil/bitcoin-testnet-box, but for Ethereum using Geth.
-
-### Handwriting Recognizer
-Link
-
-### IET Club Website
-Made a Jekyll website-cum-blog for my college club IET a technical institute. Link
-
-### Preemptive Kubernetes Autoscaler
-Existing Kubernetes autoscalers are great but they are reactive in nature: it will only scale if your deployment has too much or too little traffic. Since human usage has patterns, deployment traffic will always have patterns, which is where our application comes in. We built a horizontal and vertical autoscaler that uses past historical data and accordingly adjust resources on the cluster.
-
-### khan
-Khan is a local multi-agent decision system for software engineering work.
-
-### mean-crud
-Employee Appraisal Form This is a practical assignment done by me (Nirmal Khedkar) for Web Technologies and Applications (WTA).
-
-### FOSS- Mifos Initiative
-Find my contributions to Mifos Initiative here: - mobile-wallet/644 - android-client/1371 - mifos-mobile/1369
-
-### nirmalhk7.github.io
-![Next.js](https://nextjs.org/) ![TypeScript](https://www.typescriptlang.org/) ![Tailwind CSS](https://tailwindcss.com/) ![License: MIT](https://opensource.org/licenses/MIT)
-
-### nirmalhk7
-!donuts redbull
-
-### nirmalhk7.github.io
-This very website, that is.
-
-### Obscuring or deleting data from nodes in a Blockchain network
-Link
-
-### ScholarHub
-Linkedin for Research Students.
-
-### Shell Implementation using PThread libraries
-Basic shell implementation using PThread libraries.
-
-### Vehicle Reidentification using Convolutional Neural Network
-Link
-
-### veronica-cli
-veronica-cli > Your faithful CLI Assistant.
-
-### yaccellent
-YACC Parser for C Language.
-
-## Profiles
-- GitHub: https://www.github.com/nirmalhk7
-- LinkedIn: https://www.linkedin.com/in/nirmalhk7/
-- RSS Feed: /api/rss
+- [Portfolio](https://nirmalhk7.com/) — Experience, education and technical skills.
+- [Projects](https://nirmalhk7.com/projects) — Developer tools, Kubernetes autoscaling and full-stack applications.
+- [GitHub](https://github.com/nirmalhk7) — Public repositories.
+- [RSS feed](https://nirmalhk7.com/api/rss) — Latest writing.

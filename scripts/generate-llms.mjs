@@ -3,172 +3,59 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import matter from 'gray-matter';
 
-const CONTENT_DIR = path.join(import.meta.dirname, '../content');
-const PROJECTS_DIR = path.join(CONTENT_DIR, 'projects');
-const PROJECT_SYNC_MANIFEST = path.join(PROJECTS_DIR, '.github-sync.json');
-const OUTPUT_FILE = path.join(import.meta.dirname, '../public/llms.txt');
-
-const REPLACEMENTS = {
-  'University of Colorado Boulder': 'a major US University',
-  'Visa Inc.': 'a global financial services company',
-  'Visa Inc': 'a global financial services company',
-  'ZOLL Data Systems': 'a healthcare data systems company',
-  'Twizzr.com': 'a technology startup',
-  'Twzzr': 'a technology startup',
-  'Boulder, CO': 'USA',
-  'NITK': 'a technical institute',
-  'NIT Rourkela': 'a technical institute'
-};
+const site = 'https://nirmalhk7.com';
+const content = path.join(import.meta.dirname, '../content');
+const blog = path.join(content, 'blog');
+const roles = yaml.load(fs.readFileSync(path.join(content, 'yml/workexperiences.yaml'), 'utf8'));
 
 function sanitize(text) {
-  if (!text) return '';
-  
-  // Split by potential URLs in parentheses or brackets to avoid mangling them
-  // This is a simple heuristic to avoid replacing text inside (http...) or [Link](http...)
-  const parts = text.split(/(\[.*?\]\(.*?\))|(\(.*?\))/g);
-  
-  return parts.map(part => {
-    if (!part) return '';
-    // If it looks like a link or is inside parentheses, don't sanitize
-    if (part.startsWith('(') || part.startsWith('[')) return part;
-    
-    let sanitized = part;
-    for (const [oldValue, newValue] of Object.entries(REPLACEMENTS)) {
-      const regex = new RegExp(oldValue, 'gi');
-      sanitized = sanitized.replace(regex, newValue);
-    }
-    return sanitized;
-  }).join('').trim();
-}
-
-function cleanExcerpt(text) {
   return text
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
-    .replace(/[*_`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/Visa (?:Inc\.?|Developer Platform)/gi, 'a payments company')
+    .replace(/ZOLL Data Systems/gi, 'a healthcare software company')
+    .replace(/Twizzr\.com|Twzzr/gi, 'a technology startup')
+    .replace(/University of Colorado Boulder|NITK|NIT Rourkela/gi, 'a university')
+    .replace(/Boulder, CO/gi, 'USA');
 }
 
-function getProjectExcerpt(body, summary) {
-  if (summary && summary.trim()) {
-    return cleanExcerpt(summary);
-  }
+const outcomes = roles.flatMap(role => role.description ?? [])
+  .filter(line => /ambulance dispatch|Reactor pipelines/.test(line))
+  .map(sanitize);
 
-  const paragraphs = body
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  for (const paragraph of paragraphs) {
-    if (/^#{1,6}\s+.+$/.test(paragraph) && !paragraph.includes('\n')) {
-      continue;
-    }
-
-    const cleaned = cleanExcerpt(paragraph);
-    if (cleaned) {
-      return cleaned;
-    }
-  }
-
-  return '';
+const articles = [];
+for (const file of fs.readdirSync(blog).sort()) {
+  if (!file.endsWith('.md')) continue;
+  const { data } = matter(fs.readFileSync(path.join(blog, file), 'utf8'));
+  if (data.draft || !data.tags?.some(tag => ['agents', 'mcp', 'voice-agents'].includes(tag))) continue;
+  const slug = path.basename(file, '.md');
+  articles.push(`- [${sanitize(data.title)}](${site}/blog/${slug}) — ${sanitize(data.description ?? '')}`);
 }
 
-function loadProjectMarkdownFiles() {
-  const projectFiles = fs.readdirSync(PROJECTS_DIR).filter(f => f.endsWith('.md'));
-  const loaded = projectFiles.map(file => {
-    const parsed = matter(fs.readFileSync(path.join(PROJECTS_DIR, file), 'utf8'));
-    return {
-      file,
-      data: parsed.data || {},
-      body: parsed.content || '',
-    };
-  });
+const index = `# Nirmal Khedkar
 
-  if (!fs.existsSync(PROJECT_SYNC_MANIFEST)) {
-    return loaded;
-  }
+> Nirmal Khedkar is an AI engineer and backend software engineer who builds reliable coding agents, voice agents and machine learning integrations. His work focuses on how agents recover from crashes, retrieve relevant context and verify that tools actually ran.
 
-  const generated = loaded.filter(project => project.data.source === 'github');
-  return generated.length > 0 ? generated : loaded;
-}
+## Hiring
 
-function appendSummary(append) {
-  try {
-    const mainContentPath = path.join(CONTENT_DIR, 'yml/mainContent.md');
-    const mainContentRaw = fs.readFileSync(mainContentPath, 'utf8');
-    const { content: mainBody } = matter(mainContentRaw);
-    append('## Summary\n' + sanitize(mainBody) + '\n\n');
-  } catch (e) {
-    console.error('Error loading mainContent.md', e);
-  }
-}
+- [Contact Nirmal Khedkar](${site}/#contact) — Nirmal is open to full-time and contract AI engineering roles now. Contact him to discuss the project and confirm a start date.
+- [LinkedIn](https://www.linkedin.com/in/nirmalhk7/) — Professional profile and direct messages.
 
-function appendSkills(append) {
-  try {
-    const skillsPath = path.join(CONTENT_DIR, 'yml/skills.yaml');
-    const skills = yaml.load(fs.readFileSync(skillsPath, 'utf8'));
-    append('## Skills\n');
-    const skillList = skills.map(s => s.name).join(', ');
-    append(skillList + '\n\n');
-  } catch (e) {
-    console.error('Error loading skills.yaml', e);
-  }
-}
+## Engineering experience
 
-function appendExperience(append) {
-  try {
-    const workPath = path.join(CONTENT_DIR, 'yml/workexperiences.yaml');
-    const experiences = yaml.load(fs.readFileSync(workPath, 'utf8'));
-    append('## Experience\n\n');
-    experiences.forEach(exp => {
-      append(`### ${sanitize(exp.post)} | ${sanitize(exp.company)} | ${exp.timeframe}\n`);
-      if (Array.isArray(exp.description)) {
-        exp.description.forEach(bullet => {
-          append(`- ${sanitize(bullet)}\n`);
-        });
-      }
-      append('\n');
-    });
-  } catch (e) {
-    console.error('Error loading workexperiences.yaml', e);
-  }
-}
+- [Work history](${site}/#workexperience) — Selected results reported by Nirmal.
+${outcomes.map(line => '  - ' + line).join('\n')}
 
-function appendProjects(append) {
-  try {
-    append('## Projects\n\n');
+## AI engineering projects and technical writing
 
-    loadProjectMarkdownFiles().forEach(project => {
-      if (project.data.title) {
-        append(`### ${project.data.title}\n`);
-        const summary = getProjectExcerpt(project.body, project.data.summary);
-        append(sanitize(summary) + '\n\n');
-      }
-    });
-  } catch (e) {
-    console.error('Error loading projects', e);
-  }
-}
+- [Whirlwind source code](https://github.com/nirmalhk7/whirlwind) — Nirmal's open-source orchestrator coordinates coding agents through planning, implementation, testing and review. Go and SQLite keep track of completed work so interrupted runs can resume.
+${articles.join('\n')}
 
-function generateLLMS() {
-  let content = '# Nirmal Khedkar\n\n';
-  content += 'Expert Software Engineer specializing in full-stack development, distributed systems, and mobile applications.\n\n';
-  const append = (chunk) => { content += chunk; };
+## Optional
 
-  appendSummary(append);
-  appendSkills(append);
-  appendExperience(append);
-  appendProjects(append);
+- [Portfolio](${site}/) — Experience, education and technical skills.
+- [Projects](${site}/projects) — Developer tools, Kubernetes autoscaling and full-stack applications.
+- [GitHub](https://github.com/nirmalhk7) — Public repositories.
+- [RSS feed](${site}/api/rss) — Latest writing.
+`;
 
-  // 5. Hardcoded Links (Safe)
-  content += '## Profiles\n';
-  content += '- GitHub: https://www.github.com/nirmalhk7\n';
-  content += '- LinkedIn: https://www.linkedin.com/in/nirmalhk7/\n';
-  content += '- RSS Feed: /api/rss\n';
-
-  fs.writeFileSync(OUTPUT_FILE, content);
-  console.log('llms.txt generated successfully.');
-}
-
-generateLLMS();
+fs.writeFileSync(path.join(import.meta.dirname, '../public/llms.txt'), index);
+console.log('llms.txt generated successfully.');
