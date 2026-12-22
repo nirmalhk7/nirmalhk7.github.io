@@ -1,9 +1,13 @@
+.articleColumn {
+  @apply mx-auto w-full max-w-[736px] text-[clamp(17px,_1.5vw,_20px)];
+}
+
 .articleMeta {
   @apply flex flex-wrap gap-[12px_24px] mb-[34px] text-portfolio-muted [font:12px_'Portfolio_Plex_Mono',_ui-monospace,_monospace] uppercase;
 }
 
 .articleBody {
-  @apply w-full m-[0] text-portfolio-ink text-[clamp(17px,_1.5vw,_20px)] leading-[1.7] [&_:where(p,_ul,_ol,_blockquote,_pre,_figure)]:m-[0_0_1.4em]
+  @apply w-full m-[0] text-portfolio-ink leading-[1.7] [overflow-wrap:anywhere] [&_:where(p,_ul,_ol,_blockquote,_pre,_figure)]:m-[0_0_1.4em]
     [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:m-[1.7em_0_0.6em] [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:text-portfolio-ink [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:font-display
     [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:font-semibold [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:tracking-[-0.02em] [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:leading-tight
     [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:normal-case [&_:where(h1,_h2,_h3,_h4,_h5,_h6)]:[text-wrap:balance] [&_:where(h1,_h2)]:text-[clamp(30px,_2.7vw,_36px)]
