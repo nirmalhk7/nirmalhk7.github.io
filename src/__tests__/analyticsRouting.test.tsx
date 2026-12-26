@@ -62,3 +62,22 @@ test('distinguishes cancelled and failed navigation without recording exception 
   expect(JSON.stringify(spy.mock.calls)).not.toContain('private@example.com');
   unmount();spy.mockRestore();jest.useRealTimers();
 });
+
+test('ignores repeated completions but counts returning to a previously visited page', () => {
+  jest.useFakeTimers();
+  const spy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  mockRouter = { ...mockRouter, asPath: '/', pathname: '/' };
+  const { unmount } = render(<Probe />);
+  const visit = (url: string) => act(() => {
+    emit('routeChangeComplete', url);
+    jest.advanceTimersByTime(16);
+  });
+  act(() => jest.advanceTimersByTime(0));
+  for (const url of ['/blog', '/blog', '/en-US/blog', '/blog#writing', '/']) visit(url);
+  const views = spy.mock.calls.filter(([event]) => event === '[Analytics] page_view');
+  expect(views.map(([, payload]) => payload.page_path)).toEqual(['/', '/blog', '/']);
+  expect(views[2][1].page_referrer).toBe('http://localhost/blog');
+  unmount();
+  spy.mockRestore();
+  jest.useRealTimers();
+});

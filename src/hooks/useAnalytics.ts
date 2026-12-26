@@ -1,13 +1,24 @@
 import { useEffect, useRef } from 'react';
 import { useRouter, type NextRouter } from 'next/router';
 import { trackEvent } from '@/util/analytics';
-import { isPrerendering, reportRouteView, scheduleRouteViews } from './analyticsRouteViews';
+import { isPrerendering, reportRouteView, routePath, scheduleRouteViews } from './analyticsRouteViews';
 
 type RouteOptions = { shallow?: boolean };
 type Navigation = { url: string; since: number };
+type NavigationFailure = { cancelled?: boolean };
 
 function matchesNavigation(navigation: Navigation | undefined, url?: string): navigation is Navigation {
   return Boolean(navigation && (!url || navigation.url === url));
+}
+
+function routeVisitKind(current: string, url: string, shallow?: boolean) {
+  if (shallow) return 'state_change';
+  if (url.split('#')[0] === current) return 'duplicate';
+  return current && routePath(current) === routePath(url) ? 'state_change' : 'view';
+}
+
+function reportNavigationFailure(failure: NavigationFailure) {
+  if (!failure.cancelled) trackEvent('exception', { error_category: 'navigation', fatal: false });
 }
 
 function trackRoutes(events: NextRouter['events'], getRouter: () => NextRouter) {
@@ -32,15 +43,20 @@ function trackRoutes(events: NextRouter['events'], getRouter: () => NextRouter) 
     if (!options?.shallow) pending = { url, since: Date.now() };
   };
   const visit = (url: string, options?: RouteOptions) => {
-    const samePage = current && current.split('?')[0] === url.split('?')[0];
-    if (options?.shallow || samePage) {
-      trackEvent('page_navigation', { interaction_type: 'state_change', destination_page_path: url });
-    } else views.schedule(url);
+    const kind = routeVisitKind(current, url, options?.shallow);
+    if (kind === 'view') {
+      views.schedule(url);
+      return;
+    }
+    if (pending?.url === url) pending = undefined;
+    if (kind === 'state_change') {
+      trackEvent('page_navigation', { interaction_type: kind, destination_page_path: url });
+    }
   };
   const hash = (url: string) => trackEvent('page_navigation', { interaction_type: 'anchor', destination_page_path: url });
-  const error = (failure: { cancelled?: boolean }, url?: string) => {
+  const error = (failure: NavigationFailure, url?: string) => {
     if (matchesNavigation(pending, url)) timing(failure.cancelled ? 'cancelled' : 'error', current, pending);
-    if (!failure.cancelled) trackEvent('exception', { error_category: 'navigation', fatal: false });
+    reportNavigationFailure(failure);
   };
   const activate = () => visit(getRouter().asPath);
   if (!isPrerendering()) activate();

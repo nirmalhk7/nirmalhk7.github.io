@@ -16,7 +16,13 @@ test("the static homepage connects the AI engineer profile to evidence and the h
   );
   const links = Array.from(page.links, link => link.getAttribute("href"));
   expect(links).toEqual(expect.arrayContaining(["/llms.txt", "https://github.com/nirmalhk7/whirlwind"]));
-  const person = JSON.parse(page.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}");
-  expect(person.jobTitle).toMatch(/AI engineer/i);
+  const profile = JSON.parse(page.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}");
+  expect(profile["@type"]).toBe("ProfilePage");
+  expect(profile.mainEntity).toMatchObject({
+    "@type": "Person",
+    "@id": "https://nirmalhk7.com/#person",
+    name: "Nirmal Khedkar",
+  });
+  expect(profile.mainEntity.jobTitle).toMatch(/AI engineer/i);
   expect(page.body.textContent).toMatch(/full-time and contract AI engineering/i);
 });
