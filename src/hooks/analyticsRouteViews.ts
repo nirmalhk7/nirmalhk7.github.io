@@ -3,10 +3,14 @@ import { startPageTracking } from '@/util/analyticsRuntime';
 
 export const isPrerendering = () => (document as Document & { prerendering?: boolean }).prerendering;
 
+export function routePath(url: string) {
+  return url.split(/[?#]/, 1)[0].replace(/^\/en-US(?=\/|$)/, '').replace(/\/$/, '') || '/';
+}
+
 function routeIsMounted(url: string) {
-  const expected = url.split('?')[0].split('#')[0];
+  const expected = routePath(url);
   const pages = Array.from(document.querySelectorAll('[data-analytics-page]'));
-  return !pages.length || pages.some(page => page.getAttribute('data-analytics-page') === expected);
+  return !pages.length || pages.some(page => routePath(page.getAttribute('data-analytics-page') || '') === expected);
 }
 
 export function scheduleRouteViews(onVisit: (url: string) => string) {
@@ -21,8 +25,8 @@ export function scheduleRouteViews(onVisit: (url: string) => string) {
     clear();
     let attempts = 0;
     const settled = () => {
-      if (!routeIsMounted(url) && attempts++ < 125) {
-        timer = window.setTimeout(settled, 16);
+      if (!routeIsMounted(url)) {
+        if (attempts++ < 125) timer = window.setTimeout(settled, 16);
         return;
       }
       if (!isPrerendering()) stop = startPageTracking(onVisit(url));

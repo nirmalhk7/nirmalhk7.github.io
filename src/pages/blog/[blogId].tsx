@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import ReactMarkdown from "react-markdown";
 import atomDark from "react-syntax-highlighter/dist/cjs/styles/prism/atom-dark";
 import { BlogInterface } from "@/interfaces/blog";
-import { ArticleJsonLd } from "next-seo";
 import Link from "next/link";
 import { GetStaticPaths, GetStaticProps, InferGetStaticPropsType } from "next";
 import { loadBlogMarkdownFile, loadBlogMarkdownFiles } from "@/util/loadMarkdown";
@@ -115,16 +114,25 @@ const BlogTemplate = ({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <ArticleJsonLd
-        useAppDir={false}
-        url={`https://nirmalhk7.com/blog/${current.slug}`}
-        title={current.frontmatter?.title || ""}
-        images={current.frontmatter?.img ? [`https://nirmalhk7.com${current.frontmatter.img}`] : []}
-        datePublished={current.frontmatter?.date || ""}
-        authorName="Nirmal Khedkar"
-        description={current.frontmatter?.description || ""}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{
+        __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "@id": `https://nirmalhk7.com/blog/${current.slug}#article`,
+          mainEntityOfPage: `https://nirmalhk7.com/blog/${current.slug}`,
+          headline: current.frontmatter?.title,
+          description: current.frontmatter?.description,
+          datePublished: current.frontmatter?.date || undefined,
+          image: current.frontmatter?.img ? new URL(current.frontmatter.img, "https://nirmalhk7.com").href : undefined,
+          author: {
+            "@type": "Person",
+            "@id": "https://nirmalhk7.com/#person",
+            name: "Nirmal Khedkar",
+            url: "https://nirmalhk7.com",
+          },
+        }).replace(/</g, "\\u003c"),
+      }} />
       <main className={styles.page}>
         <PageHero
           variant="article"

@@ -110,14 +110,20 @@ export const trackView = (sectionId: string, extra: AnalyticsPayload = {}) => {
 export const trackSectionView = trackView;
 
 export const trackPageView = (pagePath: string, extra: AnalyticsPayload = {}) => {
-  const id=process.env.NEXT_PUBLIC_GOOGLETAG || "";
-  if (isProduction && validMeasurementId(id)) { initializeAnalytics(id); gaCommand("set", sanitizeAnalyticsPayload(getPageContext())); }
-  trackEvent("page_view", {
-    page_path: pagePath,
-    page_type: getRoutePageType(pagePath),
+  const context: AnalyticsPayload = {
+    ...getPageContext(),
     ...extra,
-    page_location: sanitizeAnalyticsUrl(typeof window === "undefined" ? pagePath : new URL(pagePath,window.location.origin).href),
-  });
+    page_path: pagePath,
+    page_type: extra.page_type ?? getRoutePageType(pagePath),
+    page_location: sanitizeAnalyticsUrl(typeof window === "undefined" ? pagePath : new URL(pagePath, window.location.origin).href),
+  };
+  const id = process.env.NEXT_PUBLIC_GOOGLETAG || "";
+  if (isProduction && validMeasurementId(id) && typeof window !== "undefined") {
+    initializeAnalytics(id);
+    const { page_location, page_path, page_title, page_referrer } = context;
+    gaCommand("set", sanitizeAnalyticsPayload({ page_location, page_path, page_title, page_referrer }));
+  }
+  trackEvent("page_view", context, { includePageContext: false });
 };
 
 export const trackScrollDepth = (depth: number, extra: AnalyticsPayload = {}) => {
