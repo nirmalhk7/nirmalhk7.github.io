@@ -114,31 +114,52 @@ const fetchTopics = async (owner, repoName, token) => {
   return payload?.names || [];
 };
 
-const removePreviouslyGeneratedProjects = () => {
-  if (!fs.existsSync(CONTENT_DIR)) {
+const removePreviouslyGeneratedProjects = (directory = CONTENT_DIR, io = fs) => {
+  if (!io.existsSync(directory)) {
     return;
   }
 
-  for (const fileName of fs.readdirSync(CONTENT_DIR)) {
+  for (const fileName of io.readdirSync(directory)) {
     if (!fileName.endsWith(".md")) {
       continue;
     }
 
-    const filePath = path.join(CONTENT_DIR, fileName);
-    const parsed = matter(fs.readFileSync(filePath, "utf8"));
+    const filePath = path.join(directory, fileName);
+    const parsed = matter(io.readFileSync(filePath, "utf8"));
     if (parsed.data?.source === "github") {
-      fs.unlinkSync(filePath);
+      io.unlinkSync(filePath);
     }
   }
 
-  if (fs.existsSync(SYNC_MANIFEST_PATH)) {
-    fs.unlinkSync(SYNC_MANIFEST_PATH);
+  const manifestPath = path.join(directory, '.github-sync.json');
+  if (io.existsSync(manifestPath)) {
+    io.unlinkSync(manifestPath);
   }
 };
 
-const writeProjectFile = (project) => {
-  const filePath = path.join(CONTENT_DIR, project.fileName);
-  fs.writeFileSync(filePath, project.markdown, "utf8");
+const commitProjects = (generated, manifest, directory = CONTENT_DIR, io = fs) => {
+  const staging = io.mkdtempSync(path.join(path.dirname(directory), '.project-sync-'));
+  const next = path.join(staging, 'next');
+  const backup = path.join(staging, 'previous');
+  let moved = false;
+  try {
+    io.cpSync(directory, next, { recursive: true });
+    removePreviouslyGeneratedProjects(next, io);
+    for (const project of generated) io.writeFileSync(path.join(next, project.fileName), project.markdown, 'utf8');
+    io.writeFileSync(path.join(next, '.github-sync.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+    io.renameSync(directory, backup);
+    moved = true;
+    io.renameSync(next, directory);
+    moved = false;
+  } catch (error) {
+    if (moved) {
+      try { io.renameSync(backup, directory); moved = false; }
+      catch (restoreError) { throw new Error(`Project sync failed; previous files remain at ${backup}`, { cause: restoreError }); }
+    }
+    throw error;
+  } finally {
+    if (!moved) io.rmSync(staging, { recursive: true, force: true });
+  }
 };
 
 const syncGithubProjects = async () => {
@@ -172,12 +193,6 @@ const syncGithubProjects = async () => {
       generated.push(project);
     }
 
-    removePreviouslyGeneratedProjects();
-
-    for (const project of generated) {
-      writeProjectFile(project);
-    }
-
     const manifest = {
       status: "complete",
       owner: OWNER,
@@ -185,11 +200,11 @@ const syncGithubProjects = async () => {
       repoCount: generated.length,
     };
 
-    fs.writeFileSync(SYNC_MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+    commitProjects(generated, manifest);
     console.log(`Synced ${generated.length} GitHub projects.`);
     return { ok: true, count: generated.length };
   } catch (error) {
-    console.error("GitHub project sync failed; keeping existing project markdown files.", error.message || error);
+    console.error("GitHub project sync failed:", error.message || error);
     return { ok: false, count: 0, error };
   }
 };
@@ -201,6 +216,7 @@ export {
   extractExcerpt,
   shouldIncludeRepo,
   removePreviouslyGeneratedProjects,
+  commitProjects,
   SYNC_MANIFEST_PATH,
   CONTENT_DIR,
 };
