@@ -50,7 +50,7 @@ const Projects = ({ projects, allTags }: ProjectPageProps) => {
             </div>
           ))}
         </div>
-        {!hasFilters && <button data-analytics-id="projects_control_4" data-analytics-skip-global="true" className={styles.action} type="button" onClick={toggleArchive}>{showArchive ? 'Return to selected work' : `View all ${projects.length} projects`}</button>}
+        {!hasFilters && <button data-analytics-id="projects_control_4" data-analytics-skip-global="true" className={styles.action} type="button" onClick={() => { if (showArchive && expandedSlug && !selectedProjects[expandedSlug]) handleToggle(expandedSlug); toggleArchive(); }}>{showArchive ? 'Return to selected work' : `View all ${projects.length} projects`}</button>}
       </PageSection>
     </main>
   );

@@ -5,7 +5,7 @@ import { DefaultPageProps } from './_app';
 import { PageHero, PageSection, editorialStyles as styles } from '@/components/Site/Editorial';
 
 export default function PrivacyPage() {
-  return <main className={styles.page}>
+  return <main className={`${styles.page} privacy-page`}>
     <PageHero eyebrow="Privacy" title="How this site measures visits." description="Your choices control optional Analytics and Advertising storage." />
     <PageSection title="Why this site uses measurement">
       <p>Last updated: October 21, 2026. Nirmal operates this portfolio and uses measurement to understand which content visitors find useful, how they discover projects and articles, whether contact attempts succeed, and how to improve site performance.</p>
