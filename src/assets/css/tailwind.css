@@ -747,3 +747,4 @@ footer a:hover, footer a:focus {
 @media (prefers-reduced-motion: reduce) {
   .home-page a { transition: none; }
 }
+.privacy-page a { color: #ad2929; }

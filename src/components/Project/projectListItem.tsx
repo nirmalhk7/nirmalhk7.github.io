@@ -19,7 +19,6 @@ export const ProjectListItem = React.forwardRef<HTMLDivElement, ProjectListItemP
       title={project.frontmatter.title}
       description={project.frontmatter.summary || project.excerpt || ""}
       expanded={isExpanded}
-      controlLabel={`${isExpanded ? 'Collapse' : 'Expand'} ${project.frontmatter.title} details`}
       onClick={onToggle}
     >
       {isExpanded && (

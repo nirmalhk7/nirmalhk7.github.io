@@ -21,7 +21,7 @@ export function PortfolioNavigation({ items, activeSectionId }: { items: NavbarI
   };
   return (
     <header className={styles.portfolioNav} data-over-hero={overHero}>
-      <Link href="/" className={styles.portfolioBrand} aria-label="Nirmal Khedkar, home">nirmalhk7</Link>
+      <Link href="/" className={styles.portfolioBrand} aria-label="nirmalhk7, home">nirmalhk7</Link>
       <nav className={styles.portfolioDesktopNav} aria-label="Main navigation">
         {items.map((item) => (
           <Link

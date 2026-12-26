@@ -113,7 +113,7 @@ The project employs a robust CI/CD pipeline via GitHub Actions:
 
 GA4 measures acquisition, page/content engagement, project discovery, résumé interactions, sharing, contact-form outcomes, errors, and available Web Vitals. Advanced Consent Mode v2 provides independent Analytics and Advertising choices; Vercel Analytics and Speed Insights require Analytics acceptance. Visitor form values, raw searches, arbitrary URL queries, and raw error messages are excluded.
 
-See [GA4 coverage and property setup](docs/ga4-coverage.md) for event ownership, reporting definitions, limits, testing, and required stream settings before deployment.
+The GA4 coverage and property setup guide is not present in this repository. Verify event ownership, reporting definitions, limits, testing, and stream settings before deployment.
 
 ## 📄 License
 

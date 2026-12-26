@@ -19,9 +19,9 @@ test('normalizes duplicate technology aliases into one option', () => {
 test('leads with eight selected projects, searches the whole archive, and recovers from empty results', () => {
   render(<Projects projects={projects as never} allTags={['C', 'Docker']} pageMetadata={{enableWrap: true, seoMetadata: { title: 'Projects' }}} />);
   expect(screen.getByRole('status')).toHaveTextContent('8 projects · Selected work');
-  expect(screen.queryByRole('button', {name: /Expand Legacy/})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', {name: /Legacy/})).not.toBeInTheDocument();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'legacy' } });
-  expect(screen.getByRole('button', {name: 'Expand Legacy experiment details'})).toBeInTheDocument();
+  expect(screen.getByRole('button', {name: /Legacy experiment/})).toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('1 project · Full archive');
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'does-not-exist' } });
   expect(screen.getByText(/No matching projects/)).toBeInTheDocument();
@@ -36,8 +36,8 @@ test('records project collapse, archive and clear state, and search catalog resu
   render(<Projects projects={projects as never} allTags={['C','Docker']} pageMetadata={{enableWrap:true,seoMetadata:{title:'Projects'}}} />);
   fireEvent.click(screen.getByRole('button',{name:'View all 9 projects'}));
   expect(spy).toHaveBeenCalledWith('[Analytics] project_archive',expect.objectContaining({action:'show'}));
-  fireEvent.click(screen.getByRole('button',{name:'Expand Legacy experiment details'}));
-  fireEvent.click(screen.getByRole('button',{name:'Collapse Legacy experiment details'}));
+  fireEvent.click(screen.getByRole('button',{name:/Legacy experiment/}));
+  fireEvent.click(screen.getByRole('button',{name:/Legacy experiment/}));
   expect(spy).toHaveBeenCalledWith('[Analytics] project_toggle',expect.objectContaining({content_id:'legacy',action:'collapse'}));
   fireEvent.change(screen.getByRole('searchbox'),{target:{value:'legacy'}});
   jest.advanceTimersByTime(700);
@@ -51,11 +51,20 @@ test('opening a search result preserves search when its shallow URL update arriv
   const props = { projects: projects as never, allTags: ['C', 'Docker'], pageMetadata: { enableWrap: true, seoMetadata: { title: 'Projects' } } };
   const { rerender } = render(<Projects {...props} />);
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'legacy' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Expand Legacy experiment details' }));
+  fireEvent.click(screen.getByRole('button', { name: /Legacy experiment/ }));
   mockRouter.query = { id: 'legacy' };
   rerender(<Projects {...props} />);
   expect(screen.getByRole('searchbox')).toHaveValue('legacy');
   expect(screen.getByRole('status')).toHaveTextContent('1 project');
+});
+
+test('returning to selected work clears an expanded archive-only project URL', () => {
+  render(<Projects projects={projects as never} allTags={['C']} pageMetadata={{enableWrap:true,seoMetadata:{title:'Projects'}}} />);
+  fireEvent.click(screen.getByRole('button', {name:'View all 9 projects'}));
+  fireEvent.click(screen.getByRole('button', {name:/Legacy experiment/}));
+  fireEvent.click(screen.getByRole('button', {name:'Return to selected work'}));
+  expect(mockRouter.push).toHaveBeenLastCalledWith('/projects', undefined, {shallow:true, scroll:false});
+  expect(screen.queryByRole('button', {name:/Legacy experiment/})).not.toBeInTheDocument();
 });
 
 test('measures settled single-character searches and clearing without raw query text', () => {
@@ -72,7 +81,7 @@ test('ignores surrounding search whitespace and keeps whitespace-only searches o
   render(<Projects projects={projects as never} allTags={['C']} pageMetadata={{enableWrap: true, seoMetadata: { title: 'Projects' }}} />);
   const search = screen.getByRole('searchbox');
   fireEvent.change(search, { target: { value: '  legacy  ' } });
-  expect(screen.getByRole('button', {name: 'Expand Legacy experiment details'})).toBeInTheDocument();
+  expect(screen.getByRole('button', {name: /Legacy experiment/})).toBeInTheDocument();
   fireEvent.change(search, { target: { value: '   ' } });
   expect(screen.getByRole('status')).toHaveTextContent('8 projects · Selected work');
 });
