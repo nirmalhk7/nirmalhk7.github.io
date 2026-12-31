@@ -10,12 +10,15 @@ export default function ResumePage() {
   React.useEffect(() => { started.current=Date.now(); }, []);
   const record = (action: string) => trackEvent('embed_status',{content_id:'resume',content_type:'pdf',action,duration_msec:started.current===null?undefined:Date.now()-started.current});
   return (
-    <iframe
-      title="Nirmal Khedkar résumé"
-      src={`/Resume.pdf?v=${process.env.NEXT_PUBLIC_GIT_COMMIT_SHA ?? "dev"}#view=FitH`}
-      className={styles.resumePreview}
-      onLoad={() => record('load')}
-    />
+    <main>
+      <h1 className="sr-only">Nirmal Khedkar’s résumé</h1>
+      <iframe
+        title="Nirmal Khedkar résumé"
+        src={`/Resume.pdf?v=${process.env.NEXT_PUBLIC_GIT_COMMIT_SHA ?? "dev"}#view=FitH`}
+        className={styles.resumePreview}
+        onLoad={() => record('load')}
+      />
+    </main>
   );
 }
 

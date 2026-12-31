@@ -113,7 +113,9 @@ The project employs a robust CI/CD pipeline via GitHub Actions:
 
 GA4 measures acquisition, page/content engagement, project discovery, résumé interactions, sharing, contact-form outcomes, errors, and available Web Vitals. Advanced Consent Mode v2 provides independent Analytics and Advertising choices; Vercel Analytics and Speed Insights require Analytics acceptance. Visitor form values, raw searches, arbitrary URL queries, and raw error messages are excluded.
 
-The GA4 coverage and property setup guide is not present in this repository. Verify event ownership, reporting definitions, limits, testing, and stream settings before deployment.
+The application sends one manual `page_view` per committed page and sets `send_page_view: false` on the Google tag. In the GA4 web stream, disable Enhanced Measurement's **Page changes based on browser history events** to avoid double counting. Review Enhanced Measurement for overlapping manually recorded events, including form interactions and file downloads, before enabling those reports. See [Google’s pageview configuration guide](https://developers.google.com/analytics/devguides/collection/ga4/views).
+
+Hash and shallow updates do not count as page views. Internal navigation uses the previous page as referrer, with queries removed from the referrer. For local validation, build with `NEXT_PUBLIC_GOOGLETAG=G-TEST123` and run `scripts/verify-ga4.cjs` with a local copy of the Google tag script for that dummy ID. The verifier intercepts Google collection and contact form requests.
 
 ## 📄 License
 

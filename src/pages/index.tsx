@@ -45,7 +45,7 @@ export default function IndexPage({
   cv,
 }: IndexPageProps) {
   const personSchema = {
-    "@context": "https://schema.org",
+    "@id": "https://nirmalhk7.com/#person",
     "@type": "Person",
     name: "Nirmal Khedkar",
     jobTitle: "AI Engineer",
@@ -68,7 +68,12 @@ export default function IndexPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          url: personSchema.url,
+          mainEntity: personSchema,
+        }).replace(/</g, "\\u003c") }}
       />
       <HomePage
         projects={projects}

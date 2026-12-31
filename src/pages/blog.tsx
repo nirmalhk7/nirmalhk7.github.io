@@ -26,12 +26,15 @@ const Blog = ({ blogs, blogsMiniInformation }: BlogPageProps) => {
     "url": "https://nirmalhk7.com/blog",
     "hasPart": blogsMiniInformation.map((blog) => ({
       "@type": "BlogPosting",
+      "@id": `https://nirmalhk7.com/blog/${blog.slug}#article`,
       "headline": blog.frontmatter?.title || "",
       "description": blog.excerpt || blog.frontmatter?.description || "",
       "url": `https://nirmalhk7.com/blog/${blog.slug}`,
       "datePublished": blog.frontmatter?.date || "",
       "author": {
         "@type": "Person",
+        "@id": "https://nirmalhk7.com/#person",
+        "url": "https://nirmalhk7.com",
         "name": "Nirmal Khedkar",
       },
     })),

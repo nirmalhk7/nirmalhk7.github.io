@@ -9,6 +9,7 @@ jest.mock("react-markdown", () => ({
 
 import { getStaticProps as getHomeProps } from "../pages/index";
 import { getStaticProps as getProjectsProps } from "../pages/projects";
+import { getStaticProps as getPrivacyProps } from "../pages/privacy";
 import { getStaticProps as getBlogProps } from "../pages/blog";
 import {
   getStaticPaths as getBlogPaths,
@@ -80,6 +81,7 @@ describe("page SEO contracts", () => {
       [getHomeProps, "https://nirmalhk7.com"],
       [getProjectsProps, "https://nirmalhk7.com/projects"],
       [getBlogProps, "https://nirmalhk7.com/blog"],
+      [getPrivacyProps, "https://nirmalhk7.com/privacy"],
     ] as const;
 
     for (const [loader, canonical] of pages) {

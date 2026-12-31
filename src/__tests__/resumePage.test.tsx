@@ -16,6 +16,7 @@ test.each(['development', 'production'])('/resume stays an embedded page in %s',
 
 test('shows embedded résumé immediately', () => {
   render(<ResumePage />);
+  expect(screen.getByRole('heading', { level: 1, name: /résumé/ })).toBeInTheDocument();
   expect(screen.getByTitle('Nirmal Khedkar résumé')).toHaveAttribute('src', expect.stringContaining('/Resume.pdf'));
 });
 

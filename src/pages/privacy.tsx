@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { GetStaticProps } from 'next';
+import { openGraphImage } from '@/util/openGraph';
 import { DefaultPageProps } from './_app';
 import { PageHero, PageSection, editorialStyles as styles } from '@/components/Site/Editorial';
 
@@ -31,4 +32,20 @@ export default function PrivacyPage() {
     </PageSection>
   </main>;
 }
-export const getStaticProps: GetStaticProps<DefaultPageProps> = async()=>({props:{pageMetadata:{enableWrap:true,layoutVariant:'portfolio',seoMetadata:{title:'Privacy',description:'How this site measures visits and manages Analytics and Advertising preferences.'}}}});
+export const getStaticProps: GetStaticProps<DefaultPageProps> = async () => ({
+  props: {
+    pageMetadata: {
+      enableWrap: true,
+      layoutVariant: 'portfolio',
+      seoMetadata: {
+        title: 'Privacy',
+        description: 'Learn how this portfolio measures visits, which information it sends to analytics providers, and how to change your Analytics and Advertising preferences.',
+        canonical: 'https://nirmalhk7.com/privacy',
+        openGraph: {
+          url: 'https://nirmalhk7.com/privacy',
+          images: [openGraphImage('Privacy preferences', 'How this portfolio measures visits.', 'home')],
+        },
+      },
+    },
+  },
+});
