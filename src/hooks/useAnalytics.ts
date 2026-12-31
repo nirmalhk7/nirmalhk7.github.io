@@ -11,10 +11,14 @@ function matchesNavigation(navigation: Navigation | undefined, url?: string): na
   return Boolean(navigation && (!url || navigation.url === url));
 }
 
-function routeVisitKind(current: string, url: string, shallow?: boolean) {
+function updateRouteView(views: ReturnType<typeof scheduleRouteViews>, current: string, url: string, shallow?: boolean) {
+  if (current && routePath(current) === routePath(url)) {
+    views.cancelPending();
+    return !shallow && url.split('#')[0] === current ? 'duplicate' : 'state_change';
+  }
   if (shallow) return 'state_change';
-  if (url.split('#')[0] === current) return 'duplicate';
-  return current && routePath(current) === routePath(url) ? 'state_change' : 'view';
+  views.schedule(url);
+  return 'view';
 }
 
 function reportNavigationFailure(failure: NavigationFailure) {
@@ -43,11 +47,8 @@ function trackRoutes(events: NextRouter['events'], getRouter: () => NextRouter) 
     if (!options?.shallow) pending = { url, since: Date.now() };
   };
   const visit = (url: string, options?: RouteOptions) => {
-    const kind = routeVisitKind(current, url, options?.shallow);
-    if (kind === 'view') {
-      views.schedule(url);
-      return;
-    }
+    const kind = updateRouteView(views, current, url, options?.shallow);
+    if (kind === 'view') return;
     if (pending?.url === url) pending = undefined;
     if (kind === 'state_change') {
       trackEvent('page_navigation', { interaction_type: kind, destination_page_path: url });

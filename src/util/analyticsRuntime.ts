@@ -31,7 +31,7 @@ function trackRuntimeErrors(context: AnalyticsPayload) {
 }
 
 /** Owns one page visit. Caller disposes on navigation; hidden time never advances. */
-export function startPageTracking(pagePath: string): () => void {
+export function startPageTracking(pagePath: string): (reason?: 'replaced') => void {
   let active = 0;
   let previous = Date.now();
   let visible = document.visibilityState === 'visible';
@@ -50,20 +50,22 @@ export function startPageTracking(pagePath: string): () => void {
     previous = now;
     return elapsed;
   };
-  const sample = () => {
+  const sample = (readPage = true) => {
     const elapsed = tickTime();
     if (!visible || stopped) return;
     recordMilestones(active / 1000, [10, 30, 60, 120, 300], reached, seconds => {
       trackEvent('engagement_milestone', { ...context, milestone_seconds: seconds });
     });
-    const depth = currentScrollDepth();
-    maxScroll = Math.max(maxScroll, depth);
-    recordMilestones(depth, scrollMilestones, depths, percent => trackScrollDepth(percent, context));
-    reading.sample(elapsed);
+    // A replacement has already mounted by the time the old visit closes.
+    if (readPage) {
+      const depth = currentScrollDepth();
+      maxScroll = Math.max(maxScroll, depth);
+      recordMilestones(depth, scrollMilestones, depths, percent => trackScrollDepth(percent, context));
+      reading.sample(elapsed);
+    }
   };
-  const summary = () => {
-    if (!stopped) sample();
-    else tickTime();
+  const summary = (readPage = true) => {
+    sample(readPage);
     reading.flush('exit');
     if (summarized) return;
     summarized = true;
@@ -96,9 +98,9 @@ export function startPageTracking(pagePath: string): () => void {
   window.addEventListener('pagehide', pagehide);
   window.addEventListener('pageshow', pageshow);
   const stopErrors = trackRuntimeErrors(context);
-  return () => {
+  return reason => {
     if (stopped) return;
-    summary();
+    summary(reason !== 'replaced');
     stopped = true;
     stopInteractions();
     window.clearInterval(timer);

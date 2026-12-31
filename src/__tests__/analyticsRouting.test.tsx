@@ -26,18 +26,39 @@ test('owns exactly one page view through Strict Mode, route, hash, shallow and f
   spy.mockRestore();jest.useRealTimers();
 });
 
-test('waits for animated page replacement before capturing the next page title',()=>{
+test.each([16, 2200])('waits for animated page replacement (%i ms) before capturing the next page title', async delay => {
   jest.useFakeTimers();const spy=jest.spyOn(console,'log').mockImplementation(()=>{});
-  const marker=document.createElement('div');marker.setAttribute('data-analytics-page','/');document.body.appendChild(marker);
-  mockRouter={...mockRouter,asPath:'/',pathname:'/'};
-  const {unmount}=render(<Probe />);act(()=>jest.advanceTimersByTime(0));
-  document.title='Home';act(()=>emit('routeChangeComplete','/blog'));
-  act(()=>jest.advanceTimersByTime(16));
-  expect(spy.mock.calls.filter(call=>call[0]==='[Analytics] page_view')).toHaveLength(1);
-  marker.setAttribute('data-analytics-page','/blog');document.title='Writing';
-  act(()=>jest.advanceTimersByTime(32));
-  expect(spy).toHaveBeenCalledWith('[Analytics] page_view',expect.objectContaining({page_path:'/blog',page_title:'Writing'}));
-  unmount();marker.remove();spy.mockRestore();jest.useRealTimers();
+  mockRouter = { ...mockRouter, asPath: '/', pathname: '/' };
+  const height = jest.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(window.innerHeight + 1000);
+  const originalScroll = window.scrollY;
+  window.scrollY = 0;
+  const { unmount, container } = render(<div data-analytics-page="/"><Probe /></div>);
+  try {
+    document.title = 'Home';
+    act(() => jest.advanceTimersByTime(0));
+    act(() => emit('routeChangeComplete', '/blog'));
+    act(() => jest.advanceTimersByTime(delay));
+    expect(spy.mock.calls.filter(call => call[0] === '[Analytics] page_view')).toHaveLength(1);
+    await act(async () => {
+      container.firstElementChild?.setAttribute('data-analytics-page', '/blog');
+      document.title = 'Writing';
+      window.scrollY = 1000;
+      jest.advanceTimersByTime(32);
+    });
+    expect(spy).toHaveBeenCalledWith('[Analytics] page_view', expect.objectContaining({
+      page_path: '/blog', page_title: 'Writing',
+    }));
+    expect(spy.mock.calls.filter(call => call[0] === '[Analytics] page_view')).toHaveLength(2);
+    expect(spy).toHaveBeenCalledWith('[Analytics] page_summary', expect.objectContaining({
+      page_path: '/', max_scroll_percentage: 0,
+    }));
+  } finally {
+    unmount();
+    window.scrollY = originalScroll;
+    height.mockRestore();
+    spy.mockRestore();
+    jest.useRealTimers();
+  }
 });
 
 test('records SPA navigation duration and previous page without duplicating page views',()=>{
@@ -80,4 +101,31 @@ test('ignores repeated completions but counts returning to a previously visited 
   unmount();
   spy.mockRestore();
   jest.useRealTimers();
+});
+
+test('keeps tracking the visible page when Back interrupts an animated transition', () => {
+  jest.useFakeTimers();
+  const spy = jest.spyOn(console, 'log').mockImplementation(() => {});
+  mockRouter = { ...mockRouter, asPath: '/privacy', pathname: '/privacy' };
+  const { unmount, getByRole } = render(
+    <div data-analytics-page="/privacy"><Probe /><button>Continue</button></div>
+  );
+  try {
+    act(() => jest.advanceTimersByTime(0));
+    act(() => {
+      emit('routeChangeComplete', '/');
+      jest.advanceTimersByTime(32);
+      emit('routeChangeComplete', '/privacy');
+      jest.advanceTimersByTime(2100);
+    });
+    getByRole('button').click();
+    const events = (name: string) => spy.mock.calls.filter(([label]) => label === '[Analytics] ' + name);
+    expect(events('page_view')).toHaveLength(1);
+    expect(events('page_summary')).toHaveLength(0);
+    expect(events('button_click').map(([, payload]) => payload.page_path)).toEqual(['/privacy']);
+  } finally {
+    unmount();
+    spy.mockRestore();
+    jest.useRealTimers();
+  }
 });
